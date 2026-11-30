@@ -42,9 +42,9 @@
                     <p class="font-bold text-lg">Telegram Kanal</p>
                     <p id="tg-status" class="text-sm text-red-400">A'zo bo'linmagan</p>
                 </div>
-                <a id="tg-link" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
+                <button onclick="openTgChannel()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
                     A'zo bo'lish
-                </a>
+                </button>
             </div>
 
             <!-- Instagram sahifa -->
@@ -53,9 +53,9 @@
                     <p class="font-bold text-lg">Instagram Sahifa</p>
                     <p id="ig-status" class="text-sm text-amber-400">Tekshirilmagan</p>
                 </div>
-                <a id="ig-link" href="#" target="_blank" onclick="markIgClicked()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
+                <button onclick="openIgPage()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
                     Obuna bo'lish
-                </a>
+                </button>
             </div>
         </div>
 
@@ -84,13 +84,31 @@
 
     <script>
         const tg = window.Telegram.WebApp;
-        tg.expand(); // Ilovani to'liq ekranga ochish
+        tg.expand();
 
-        // Backend API manzili (O'zingizning server IP yoki domeningizni yozing)
-        const API_BASE = "https://queens-reduced-neon-reproduction.trycloudflare.com"; 
+        const API_BASE = "https://queens-reduced-neon-reproduction.trycloudflare.com";
+        const userId = tg.initDataUnsafe?.user?.id || 123456789;
         
-        const userId = tg.initDataUnsafe?.user?.id || 123456789; // Test uchun fallback ID
         let igVisited = localStorage.getItem("ig_visited") === "true";
+        let tgUrl = "";
+        let igUrl = "";
+
+        function openTgChannel() {
+            if (tg.openTelegramLink && tgUrl) {
+                tg.openTelegramLink(tgUrl);
+            } else if (tgUrl) {
+                window.open(tgUrl, "_blank");
+            }
+        }
+
+        function openIgPage() {
+            if (tg.openLink && igUrl) {
+                tg.openLink(igUrl);
+            } else if (igUrl) {
+                window.open(igUrl, "_blank");
+            }
+            markIgClicked();
+        }
 
         function markIgClicked() {
             setTimeout(() => {
@@ -117,9 +135,8 @@
                     return;
                 }
 
-                // Havolalarni o'rnatish
-                document.getElementById("tg-link").href = data.tg_url;
-                document.getElementById("ig-link").href = data.ig_url;
+                tgUrl = data.tg_url;
+                igUrl = data.ig_url;
 
                 if (data.tg_subscribed) {
                     document.getElementById("tg-status").innerText = "A'zo bo'lingan ✓";
@@ -130,13 +147,11 @@
                     document.getElementById("ig-status").className = "text-sm text-emerald-400";
                 }
 
-                // Agar ikkalasiga ham kirmagan bo'lsa, obuna oynasini ko'rsatish
                 if (!data.tg_subscribed || !igVisited) {
                     document.getElementById("sub-screen").classList.remove("hidden");
                     return;
                 }
 
-                // So'rovnoma oynasini chizish
                 renderPoll(data);
                 document.getElementById("poll-screen").classList.remove("hidden");
 
@@ -180,7 +195,7 @@
         }
 
         async function sendVote(pollId, optionIndex) {
-            tg.HapticFeedback.impactOccurred("medium"); // Telefonda vibratsiya berish
+            tg.HapticFeedback.impactOccurred("medium");
             const res = await fetch(`${API_BASE}/api/vote`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
