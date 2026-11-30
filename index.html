@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Maktab So'rovnomasi</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #0f172a);
+            color: var(--tg-theme-text-color, #f8fafc);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        .card {
+            background: rgba(30, 41, 59, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center p-5 select-none">
+
+    <!-- Yuklanish oynasi -->
+    <div id="loader" class="text-center py-10">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
+        <p class="text-lg font-medium text-slate-300">Ma'lumotlar yuklanmoqda...</p>
+    </div>
+
+    <!-- Obuna tekshirish oynasi -->
+    <div id="sub-screen" class="hidden card rounded-3xl p-6 shadow-2xl max-w-md mx-auto w-full">
+        <div class="text-center mb-6">
+            <span class="text-4xl">🔒</span>
+            <h1 class="text-2xl font-bold mt-2">Ovoz berishdan oldin</h1>
+            <p class="text-slate-400 text-base mt-1">Maktabimizning rasmiy sahifalariga a'zo bo'ling</p>
+        </div>
+
+        <div class="space-y-4">
+            <!-- Telegram kanal -->
+            <div class="flex items-center justify-between bg-slate-800/90 p-4 rounded-2xl border border-slate-700">
+                <div>
+                    <p class="font-bold text-lg">Telegram Kanal</p>
+                    <p id="tg-status" class="text-sm text-red-400">A'zo bo'linmagan</p>
+                </div>
+                <a id="tg-link" href="#" target="_blank" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
+                    A'zo bo'lish
+                </a>
+            </div>
+
+            <!-- Instagram sahifa -->
+            <div class="flex items-center justify-between bg-slate-800/90 p-4 rounded-2xl border border-slate-700">
+                <div>
+                    <p class="font-bold text-lg">Instagram Sahifa</p>
+                    <p id="ig-status" class="text-sm text-amber-400">Tekshirilmagan</p>
+                </div>
+                <a id="ig-link" href="#" target="_blank" onclick="markIgClicked()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
+                    Obuna bo'lish
+                </a>
+            </div>
+        </div>
+
+        <button onclick="loadPoll()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl text-lg shadow-lg transition active:scale-95">
+            ✅ Tekshirish va Davom etish
+        </button>
+    </div>
+
+    <!-- Asosiy So'rovnoma oynasi -->
+    <div id="poll-screen" class="hidden card rounded-3xl p-6 shadow-2xl max-w-md mx-auto w-full">
+        <div class="flex items-center justify-between mb-4">
+            <span class="bg-blue-500/20 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Faol So'rovnoma</span>
+            <span id="total-votes" class="text-slate-400 text-sm font-medium">0 ta ovoz</span>
+        </div>
+
+        <h2 id="poll-question" class="text-2xl font-extrabold leading-snug mb-6">Savol matni...</h2>
+
+        <div id="options-container" class="space-y-3.5">
+            <!-- Variantlar JS orqali qo'shiladi -->
+        </div>
+
+        <p id="voted-badge" class="hidden text-center text-emerald-400 font-semibold mt-6 text-base">
+            🎉 Sizning ovozingiz qabul qilindi!
+        </p>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Ilovani to'liq ekranga ochish
+
+        // Backend API manzili (O'zingizning server IP yoki domeningizni yozing)
+        const API_BASE = "https://SIZNING-BACKEND-DOMENINGIZ.uz"; 
+        
+        const userId = tg.initDataUnsafe?.user?.id || 123456789; // Test uchun fallback ID
+        let igVisited = localStorage.getItem("ig_visited") === "true";
+
+        function markIgClicked() {
+            setTimeout(() => {
+                igVisited = true;
+                localStorage.setItem("ig_visited", "true");
+                document.getElementById("ig-status").innerText = "Ko'rib chiqildi ✓";
+                document.getElementById("ig-status").className = "text-sm text-emerald-400";
+            }, 2000);
+        }
+
+        async function loadPoll() {
+            document.getElementById("loader").classList.remove("hidden");
+            document.getElementById("sub-screen").classList.add("hidden");
+            document.getElementById("poll-screen").classList.add("hidden");
+
+            try {
+                const res = await fetch(`${API_BASE}/api/poll?user_id=${userId}`);
+                const data = await res.json();
+
+                document.getElementById("loader").classList.add("hidden");
+
+                if (data.status === "empty") {
+                    document.body.innerHTML = `<div class="text-center text-xl font-bold p-6">Hozircha faol so'rovnomalar yo'q 📭</div>`;
+                    return;
+                }
+
+                // Havolalarni o'rnatish
+                document.getElementById("tg-link").href = data.tg_url;
+                document.getElementById("ig-link").href = data.ig_url;
+
+                if (data.tg_subscribed) {
+                    document.getElementById("tg-status").innerText = "A'zo bo'lingan ✓";
+                    document.getElementById("tg-status").className = "text-sm text-emerald-400";
+                }
+                if (igVisited) {
+                    document.getElementById("ig-status").innerText = "Obuna tasdiqlangan ✓";
+                    document.getElementById("ig-status").className = "text-sm text-emerald-400";
+                }
+
+                // Agar ikkalasiga ham kirmagan bo'lsa, obuna oynasini ko'rsatish
+                if (!data.tg_subscribed || !igVisited) {
+                    document.getElementById("sub-screen").classList.remove("hidden");
+                    return;
+                }
+
+                // So'rovnoma oynasini chizish
+                renderPoll(data);
+                document.getElementById("poll-screen").classList.remove("hidden");
+
+            } catch (err) {
+                document.getElementById("loader").innerHTML = `<p class="text-red-400">Server bilan bog'lanishda xatolik!</p>`;
+            }
+        }
+
+        function renderPoll(data) {
+            document.getElementById("poll-question").innerText = data.question;
+            document.getElementById("total-votes").innerText = `${data.total_votes} ta ovoz`;
+            const container = document.getElementById("options-container");
+            container.innerHTML = "";
+
+            const hasVoted = data.user_voted !== null;
+            if (hasVoted) {
+                document.getElementById("voted-badge").classList.remove("hidden");
+            }
+
+            data.options.forEach((opt, idx) => {
+                const count = data.counts[idx];
+                const percent = data.total_votes > 0 ? Math.round((count / data.total_votes) * 100) : 0;
+                const isSelected = data.user_voted === idx;
+
+                const btn = document.createElement("button");
+                btn.disabled = hasVoted;
+                btn.onclick = () => sendVote(data.poll_id, idx);
+                btn.className = `relative w-full text-left p-4 rounded-2xl border overflow-hidden transition ${
+                    isSelected ? "border-emerald-500 bg-slate-800" : "border-slate-700 bg-slate-800/60 hover:bg-slate-800"
+                }`;
+
+                btn.innerHTML = `
+                    ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-blue-600/25 transition-all duration-500" style="width: ${percent}%"></div>` : ""}
+                    <div class="relative flex justify-between items-center z-10">
+                        <span class="font-bold text-lg">${opt} ${isSelected ? "✅" : ""}</span>
+                        ${hasVoted ? `<span class="font-extrabold text-blue-400 text-base">${percent}% (${count})</span>` : ""}
+                    </div>
+                `;
+                container.appendChild(btn);
+            });
+        }
+
+        async function sendVote(pollId, optionIndex) {
+            tg.HapticFeedback.impactOccurred("medium"); // Telefonda vibratsiya berish
+            const res = await fetch(`${API_BASE}/api/vote`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: userId, poll_id: pollId, option_index: optionIndex })
+            });
+            const result = await res.json();
+            if (result.ok) {
+                loadPoll();
+            } else {
+                tg.showAlert(result.error);
+            }
+        }
+
+        loadPoll();
+    </script>
+</body>
+</html>
