@@ -3,64 +3,94 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>12-Maktab Platformasi</title>
+    <title>12-Maktab • Dark Arena</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body {
-            background-color: var(--tg-theme-bg-color, #0b1120);
-            color: var(--tg-theme-text-color, #f8fafc);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 16px;
+        :root {
+            --bg-dark: #07070b;
+            --crimson: #e11d48;
+            --purple: #9333ea;
         }
-        .glass {
-            background: rgba(30, 41, 59, 0.88);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(148, 163, 184, 0.16);
+        body {
+            background:
+                radial-gradient(circle at 12% 8%, rgba(225, 29, 72, 0.22), transparent 38%),
+                radial-gradient(circle at 88% 18%, rgba(147, 51, 234, 0.22), transparent 42%),
+                radial-gradient(circle at 50% 90%, rgba(225, 29, 72, 0.12), transparent 45%),
+                var(--bg-dark);
+            color: #f8fafc;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 17px;
+        }
+        .glass-card {
+            background: rgba(17, 17, 27, 0.76);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .neon-border-crimson {
+            border-color: rgba(225, 29, 72, 0.45);
+            box-shadow: 0 0 22px rgba(225, 29, 72, 0.18);
+        }
+        .neon-btn {
+            background: linear-gradient(135deg, #e11d48 0%, #9333ea 100%);
+            box-shadow: 0 6px 22px rgba(225, 29, 72, 0.35);
+        }
+        .neon-btn:active {
+            transform: scale(0.97);
+        }
+        .nav-active {
+            background: linear-gradient(135deg, rgba(225, 29, 72, 0.28), rgba(147, 51, 234, 0.28));
+            border: 1px solid rgba(244, 63, 94, 0.5);
+            color: #fda4af;
+            box-shadow: 0 0 16px rgba(225, 29, 72, 0.25);
         }
     </style>
 </head>
-<body class="min-h-screen pb-24 px-4 pt-5 select-none">
+<body class="min-h-screen pb-28 px-3.5 pt-4 select-none">
 
     <!-- Yuklanish -->
-    <div id="loader" class="text-center py-20">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto mb-4"></div>
-        <p class="text-lg font-semibold text-slate-300">Yuklanmoqda...</p>
+    <div id="loader" class="text-center py-24">
+        <div class="w-14 h-14 rounded-full border-4 border-rose-500/30 border-t-rose-500 animate-spin mx-auto mb-4"></div>
+        <p class="text-lg font-bold tracking-wide text-slate-200">Tizim yuklanmoqda...</p>
     </div>
 
     <!-- Obuna blokirovkasi -->
-    <div id="lock-screen" class="hidden glass rounded-3xl p-6 max-w-md mx-auto mt-6 shadow-2xl">
+    <div id="lock-screen" class="hidden glass-card neon-border-crimson rounded-3xl p-6 max-w-md mx-auto mt-6">
         <div class="text-center mb-6">
-            <div class="text-4xl mb-2">🔒</div>
-            <h1 class="text-2xl font-extrabold">Obuna majburiy</h1>
+            <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-3xl mb-3">
+                🔒
+            </div>
+            <h1 class="text-2xl font-black tracking-tight text-white">OBUNA MAJBURIY</h1>
             <p class="text-slate-300 text-base mt-2 leading-relaxed">
-                Tizimdan foydalanish uchun Telegram kanalga a'zo bo'ling. Obunani bekor qilsangiz, kirish avtomatik yopiladi.
+                12-Maktab platformasiga kirish uchun kanalga a'zo bo'ling. Obuna olib tashlansa, kirish yopiladi.
             </p>
         </div>
 
-        <div class="space-y-3.5">
-            <div class="flex items-center justify-between bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
+        <div class="space-y-3">
+            <div class="flex items-center justify-between bg-black/45 p-4 rounded-2xl border border-white/10">
                 <div>
-                    <div class="font-bold text-lg">Telegram Kanal</div>
-                    <div class="text-sm text-rose-400">Jonli tekshiriladi</div>
+                    <div class="font-bold text-base text-white">Telegram Kanal</div>
+                    <div class="text-xs font-semibold text-rose-400">Jonli tekshiriladi</div>
                 </div>
-                <button onclick="openTgChannel()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-3 rounded-xl text-base">
+                <button onclick="openTgChannel()" class="neon-btn text-white font-bold px-4 py-2.5 rounded-xl text-sm transition">
                     A'zo bo'lish
                 </button>
             </div>
 
-            <div class="flex items-center justify-between bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
+            <div class="flex items-center justify-between bg-black/45 p-4 rounded-2xl border border-white/10">
                 <div>
-                    <div class="font-bold text-lg">Instagram Sahifa</div>
-                    <div id="ig-badge" class="text-sm text-amber-400">Tavsiya etiladi</div>
+                    <div class="font-bold text-base text-white">Instagram Sahifa</div>
+                    <div id="ig-badge" class="text-xs font-semibold text-purple-300">Tavsiya etiladi</div>
                 </div>
-                <button onclick="openIgPage()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold px-4 py-3 rounded-xl text-base">
+                <button onclick="openIgPage()" class="bg-purple-600/30 hover:bg-purple-600/45 border border-purple-400/40 text-purple-200 font-bold px-4 py-2.5 rounded-xl text-sm transition">
                     Ochish
                 </button>
             </div>
         </div>
 
-        <button onclick="refreshAll()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-lg active:scale-95 transition">
+        <button onclick="refreshAll()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-4 rounded-2xl text-base shadow-lg active:scale-95 transition">
             ✅ Tekshirish va Kirish
         </button>
     </div>
@@ -68,14 +98,20 @@
     <!-- Asosiy Ilova -->
     <div id="app-shell" class="hidden max-w-xl mx-auto space-y-4">
 
-        <!-- Yuqori sarlavha va qidiruv -->
-        <div class="glass rounded-3xl p-4 shadow-xl">
-            <div class="flex items-center justify-between gap-3 mb-3">
-                <div>
-                    <div class="text-xs uppercase tracking-wider text-blue-400 font-bold">12-Maktab Reyting & Opros</div>
-                    <h1 id="header-user" class="text-xl font-extrabold truncate">Profil</h1>
+        <!-- Yuqori Header va Qidiruv -->
+        <div class="glass-card rounded-3xl p-4">
+            <div class="flex items-center justify-between gap-2.5 mb-3.5">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative shrink-0">
+                        <img id="header-avatar" src="" alt="" class="w-14 h-14 rounded-2xl object-cover border-2 border-rose-500/70 bg-zinc-900 hidden">
+                        <span class="absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-400 border-2 border-zinc-950"></span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="text-xs font-black uppercase tracking-widest text-rose-400">12-MAKTAB • ARENA</div>
+                        <h1 id="header-user" class="text-lg font-black text-white truncate">Profil</h1>
+                    </div>
                 </div>
-                <button onclick="refreshAll()" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2.5 rounded-xl text-sm font-bold border border-slate-600">
+                <button onclick="refreshAll()" class="bg-white/5 hover:bg-white/10 active:scale-95 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold border border-white/15 text-slate-200 shrink-0 transition">
                     🔄 Yangilash
                 </button>
             </div>
@@ -84,126 +120,155 @@
                 id="search-input"
                 type="text"
                 oninput="renderSections()"
-                placeholder="🔍 Ism, @username yoki ID bo'yicha profil topish..."
-                class="w-full bg-slate-900/90 border border-slate-700 focus:border-blue-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white placeholder-slate-400"
+                placeholder="🔎 Ism, familiya, raqam yoki @username..."
+                class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white placeholder-slate-400 transition"
             >
         </div>
 
         <!-- 1. REYTING BO'LIMI -->
         <section id="tab-rating" class="space-y-4">
-            <div id="search-results-box" class="hidden glass rounded-3xl p-4">
-                <h2 class="text-lg font-extrabold mb-3 text-amber-300">🔎 Topilgan profillar</h2>
-                <div id="search-results-list" class="space-y-3"></div>
+            <div id="search-results-box" class="hidden glass-card neon-border-crimson rounded-3xl p-4">
+                <h2 class="text-base font-black mb-3 text-amber-300 uppercase tracking-wide">🔎 Topilgan profillar</h2>
+                <div id="search-results-list" class="space-y-2.5"></div>
             </div>
 
-            <!-- O'qituvchilar Reyting Tablitsasi -->
-            <div class="glass rounded-3xl p-4 shadow-xl">
+            <!-- O'qituvchilar Reytingi -->
+            <div class="glass-card rounded-3xl p-4">
                 <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-xl font-extrabold text-sky-300">👨‍🏫 O'qituvchilar Reytingi</h2>
-                    <span id="teachers-count" class="text-sm font-bold text-slate-400">0 ta</span>
+                    <h2 class="text-lg font-black text-fuchsia-300">👨‍🏫 O'qituvchilar Reytingi</h2>
+                    <span id="teachers-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">0 ta</span>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-700 text-slate-400 text-sm">
-                                <th class="py-2.5 pr-2">#</th>
-                                <th class="py-2.5 px-2">F.I.Sh / Profil</th>
-                                <th class="py-2.5 px-2 text-center">Ball</th>
-                                <th class="py-2.5 pl-2 text-right">Ovoz</th>
-                            </tr>
-                        </thead>
-                        <tbody id="teachers-tbody" class="divide-y divide-slate-800"></tbody>
-                    </table>
-                </div>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-slate-400 text-xs uppercase">
+                            <th class="py-2.5 pr-1.5 w-8">#</th>
+                            <th class="py-2.5 px-1.5">F.I.Sh</th>
+                            <th class="py-2.5 px-1.5 text-center w-12">Ball</th>
+                            <th class="py-2.5 pl-1.5 text-right">Ovoz</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teachers-tbody" class="divide-y divide-white/5"></tbody>
+                </table>
             </div>
 
-            <!-- O'quvchilar Reyting Tablitsasi -->
-            <div class="glass rounded-3xl p-4 shadow-xl">
+            <!-- O'quvchilar Reytingi -->
+            <div class="glass-card rounded-3xl p-4">
                 <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-xl font-extrabold text-emerald-300">🎓 O'quvchilar Reytingi</h2>
-                    <span id="students-count" class="text-sm font-bold text-slate-400">0 ta</span>
+                    <h2 class="text-lg font-black text-rose-300">🎓 O'quvchilar Reytingi</h2>
+                    <span id="students-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30">0 ta</span>
                 </div>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="border-b border-slate-700 text-slate-400 text-sm">
-                                <th class="py-2.5 pr-2">#</th>
-                                <th class="py-2.5 px-2">F.I.Sh / Profil</th>
-                                <th class="py-2.5 px-2 text-center">Ball</th>
-                                <th class="py-2.5 pl-2 text-right">Ovoz</th>
-                            </tr>
-                        </thead>
-                        <tbody id="students-tbody" class="divide-y divide-slate-800"></tbody>
-                    </table>
-                </div>
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-white/10 text-slate-400 text-xs uppercase">
+                            <th class="py-2.5 pr-1.5 w-8">#</th>
+                            <th class="py-2.5 px-1.5">F.I.Sh</th>
+                            <th class="py-2.5 px-1.5 text-center w-12">Ball</th>
+                            <th class="py-2.5 pl-1.5 text-right">Ovoz</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody" class="divide-y divide-white/5"></tbody>
+                </table>
             </div>
         </section>
 
-        <!-- 2. LAYKLAR LENTASI -->
-        <section id="tab-feed" class="hidden glass rounded-3xl p-4 shadow-xl">
-            <h2 class="text-xl font-extrabold mb-3 text-pink-300">🔥 Layklar va Reaksiyalar Lentasi</h2>
-            <div id="feed-list" class="space-y-3"></div>
-        </section>
-
-        <!-- 3. SO'ROVNOMA BO'LIMI -->
-        <section id="tab-poll" class="hidden glass rounded-3xl p-5 shadow-xl">
-            <div id="poll-content"></div>
-        </section>
-
-        <!-- 4. PROFIL MENUSI -->
-        <section id="tab-profile" class="hidden space-y-4">
-            <div class="glass rounded-3xl p-5 shadow-xl space-y-4">
+        <!-- 2. YANGILIKLAR LENTASI (FAQAT ADMIN YOZADI) -->
+        <section id="tab-feed" class="hidden space-y-4">
+            <div id="admin-news-box" class="hidden glass-card neon-border-crimson rounded-3xl p-4 space-y-3">
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-extrabold">👤 Mening Profilim</h2>
-                    <span id="my-score-badge" class="bg-blue-500/20 text-blue-300 font-extrabold px-3.5 py-1.5 rounded-xl text-base">0 ball</span>
+                    <h2 class="text-base font-black text-rose-400 uppercase tracking-wide">✍️ Yangilik Joylash (Admin)</h2>
+                </div>
+                <input
+                    id="news-title"
+                    type="text"
+                    placeholder="Yangilik sarlavhasi..."
+                    class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3 text-base text-white placeholder-slate-400"
+                >
+                <textarea
+                    id="news-body"
+                    rows="3"
+                    placeholder="Yangilik matnini yozing..."
+                    class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3 text-base text-white placeholder-slate-400"
+                ></textarea>
+                <button onclick="publishNews()" class="w-full neon-btn text-white font-extrabold py-3.5 rounded-2xl text-base transition">
+                    📢 Yangilikni Chop Etish
+                </button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4">
+                <h2 class="text-lg font-black mb-3 text-white">📰 Maktab Yangiliklari</h2>
+                <div id="feed-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- 3. SO'ROVNOMALAR (O'CHMAYDI, BARCHASI KO'RINADI) -->
+        <section id="tab-poll" class="hidden space-y-4">
+            <div id="poll-content" class="space-y-4"></div>
+        </section>
+
+        <!-- 4. PROFIL (FAQAT ISM + FAMILIYA + ROL + AVATAR + RAQAM) -->
+        <section id="tab-profile" class="hidden space-y-4">
+            <div class="glass-card rounded-3xl p-5 space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <img id="prof-avatar" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border-2 border-purple-500/70 bg-zinc-900 hidden">
+                        <div class="min-w-0">
+                            <h2 class="text-xl font-black text-white">Mening Profilim</h2>
+                            <div id="prof-phone-display" class="text-sm font-semibold text-purple-300 mt-0.5">📞 Raqam: kiritilmagan</div>
+                        </div>
+                    </div>
+                    <span id="my-score-badge" class="bg-rose-500/20 border border-rose-500/40 text-rose-300 font-black px-3.5 py-1.5 rounded-2xl text-sm shrink-0">0 ball</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-                        <div id="stat-likes" class="text-xl font-extrabold text-emerald-400">0</div>
+                    <div class="bg-black/45 p-3 rounded-2xl border border-white/10">
+                        <div id="stat-likes" class="text-xl font-black text-emerald-400">0</div>
                         <div class="text-xs text-slate-400 mt-0.5">👍 Layk</div>
                     </div>
-                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-                        <div id="stat-dislikes" class="text-xl font-extrabold text-rose-400">0</div>
+                    <div class="bg-black/45 p-3 rounded-2xl border border-white/10">
+                        <div id="stat-dislikes" class="text-xl font-black text-rose-400">0</div>
                         <div class="text-xs text-slate-400 mt-0.5">👎 Dislayk</div>
                     </div>
-                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-                        <div id="stat-refs" class="text-xl font-extrabold text-amber-300">0</div>
+                    <div class="bg-black/45 p-3 rounded-2xl border border-white/10">
+                        <div id="stat-refs" class="text-xl font-black text-purple-300">0</div>
                         <div class="text-xs text-slate-400 mt-0.5">👥 Referal</div>
                     </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Ism va Familiya</label>
-                    <input id="prof-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white">
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Ism</label>
+                    <input id="prof-first-name" type="text" placeholder="Ismingiz" class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white">
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Rolni tanlang</label>
-                    <select id="prof-role" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white">
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Familiya</label>
+                    <input id="prof-last-name" type="text" placeholder="Familiyangiz" class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Telefon raqam</label>
+                    <input id="prof-phone" type="tel" placeholder="+998 90 123 45 67" class="w-full bg-black/50 border border-white/10 focus:border-purple-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Rol</label>
+                    <select id="prof-role" class="w-full bg-black/50 border border-white/10 focus:border-rose-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white">
                         <option value="student">🎓 O'quvchi</option>
                         <option value="teacher">👨‍🏫 O'qituvchi</option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Qisqacha ma'lumot (Bio / Sinf / Fan)</label>
-                    <textarea id="prof-bio" rows="2" placeholder="Masalan: 11-A sinf yoki Matematika ustozi" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white"></textarea>
-                </div>
-
-                <button onclick="saveProfile()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3.5 rounded-2xl text-lg transition active:scale-95">
+                <button onclick="saveProfile()" class="w-full neon-btn text-white font-black py-4 rounded-2xl text-base transition">
                     💾 Profilni Saqlash
                 </button>
             </div>
 
-            <!-- Referal Havola Kartasi -->
-            <div class="glass rounded-3xl p-5 shadow-xl space-y-3">
-                <h3 class="text-lg font-extrabold text-amber-300">🔗 Shaxsiy Referal Havola</h3>
-                <p class="text-sm text-slate-300">Do'stlaringizni taklif qiling — ular sizning havolangiz orqali kirsalar, referal hisobingiz oshadi.</p>
+            <!-- Referal Havola -->
+            <div class="glass-card rounded-3xl p-5 space-y-3">
+                <h3 class="text-base font-black text-purple-300 uppercase tracking-wide">🔗 Shaxsiy Referal Havola</h3>
                 <div class="flex gap-2">
-                    <input id="ref-link-input" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-3.5 py-3 text-sm text-sky-300">
+                    <input id="ref-link-input" type="text" readonly class="flex-1 bg-black/50 border border-white/10 rounded-2xl px-3.5 py-3 text-sm text-rose-300">
                     <button onclick="copyRefLink()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-3 rounded-2xl text-sm shrink-0">
-                        Nusxalash
+                        Nusxa
                     </button>
                 </div>
             </div>
@@ -211,21 +276,21 @@
     </div>
 
     <!-- Pastki Menyu -->
-    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-2 z-40">
-        <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
-            <button onclick="switchTab('rating')" id="nav-rating" class="flex flex-col items-center py-2 rounded-2xl text-blue-400 bg-blue-500/15 font-bold text-xs">
+    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-zinc-950/90 backdrop-blur-xl border-t border-white/10 px-2.5 py-2.5 z-40">
+        <div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5">
+            <button onclick="switchTab('rating')" id="nav-rating" class="flex flex-col items-center py-2 rounded-2xl nav-active font-bold text-xs transition">
                 <span class="text-lg">🏆</span>
                 <span>Reyting</span>
             </button>
-            <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
-                <span class="text-lg">🔥</span>
+            <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs transition">
+                <span class="text-lg">📰</span>
                 <span>Lenta</span>
             </button>
-            <button onclick="switchTab('poll')" id="nav-poll" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
+            <button onclick="switchTab('poll')" id="nav-poll" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs transition">
                 <span class="text-lg">📊</span>
                 <span>Opros</span>
             </button>
-            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs transition">
                 <span class="text-lg">👤</span>
                 <span>Profil</span>
             </button>
@@ -237,7 +302,6 @@
         tg.expand();
 
         const API_BASE = "https://edging-debug-cork.ngrok-free.dev";
-
         const API_HEADERS = {
             "Content-Type": "application/json",
             "ngrok-skip-browser-warning": "true"
@@ -245,7 +309,8 @@
 
         const tgUser = tg.initDataUnsafe?.user || {};
         const userId = tgUser.id || 123456789;
-        const tgFullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || `Foydalanuvchi ${userId}`;
+        const tgFirstName = tgUser.first_name || "";
+        const tgLastName = tgUser.last_name || "";
         const tgUsername = tgUser.username || "";
 
         let state = null;
@@ -253,22 +318,32 @@
         let tgUrl = "https://t.me/maktab12navoiy";
         let igUrl = "https://instagram.com/maktab12navoiy";
 
-        function openTgChannel() {
-            if (tg.openTelegramLink && tgUrl) {
-                tg.openTelegramLink(tgUrl);
-            } else if (tgUrl) {
-                window.open(tgUrl, "_blank");
+        function resolveAvatar(avatarUrl) {
+            if (!avatarUrl) return "";
+            if (avatarUrl.startsWith("http")) return avatarUrl;
+            return `${API_BASE}${avatarUrl}`;
+        }
+
+        function avatarHtml(u, sizeClass = "w-10 h-10") {
+            const src = resolveAvatar(u.avatar_url);
+            if (src) {
+                return `<img src="${escapeHtml(src)}" alt="" class="${sizeClass} rounded-xl object-cover border border-white/15 bg-zinc-900 shrink-0">`;
             }
+            const initial = (u.first_name || u.full_name || "?").trim().charAt(0).toUpperCase();
+            return `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-rose-600/40 to-purple-600/40 border border-white/15 flex items-center justify-center font-black text-sm text-white shrink-0">${escapeHtml(initial)}</div>`;
+        }
+
+        function openTgChannel() {
+            if (tg.openTelegramLink && tgUrl) tg.openTelegramLink(tgUrl);
+            else if (tgUrl) window.open(tgUrl, "_blank");
         }
 
         function openIgPage() {
-            if (tg.openLink && igUrl) {
-                tg.openLink(igUrl);
-            } else if (igUrl) {
-                window.open(igUrl, "_blank");
-            }
-            document.getElementById("ig-badge").innerText = "Ochildi ✓";
-            document.getElementById("ig-badge").className = "text-sm text-emerald-400";
+            if (tg.openLink && igUrl) tg.openLink(igUrl);
+            else if (igUrl) window.open(igUrl, "_blank");
+            const badge = document.getElementById("ig-badge");
+            badge.innerText = "Ochildi ✓";
+            badge.className = "text-xs font-semibold text-emerald-400";
         }
 
         function switchTab(tab) {
@@ -276,11 +351,9 @@
             ["rating", "feed", "poll", "profile"].forEach(t => {
                 document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
                 const btn = document.getElementById(`nav-${t}`);
-                if (t === tab) {
-                    btn.className = "flex flex-col items-center py-2 rounded-2xl text-blue-400 bg-blue-500/15 font-bold text-xs";
-                } else {
-                    btn.className = "flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs";
-                }
+                btn.className = t === tab
+                    ? "flex flex-col items-center py-2 rounded-2xl nav-active font-bold text-xs transition"
+                    : "flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs transition";
             });
         }
 
@@ -293,7 +366,8 @@
             try {
                 const params = new URLSearchParams({
                     user_id: userId,
-                    full_name: tgFullName,
+                    first_name: tgFirstName,
+                    last_name: tgLastName,
                     username: tgUsername
                 });
                 const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`, {
@@ -317,13 +391,12 @@
 
                 populateProfile(data.me);
                 renderSections();
-                renderFeed(data.feed || []);
-                renderPoll(data.poll);
+                renderNews(data.news || [], Boolean(data.me?.is_admin));
+                renderPolls(data.polls || []);
                 switchTab(currentTab);
-
             } catch (err) {
                 document.getElementById("loader").innerHTML =
-                    `<p class="text-rose-400 font-bold text-lg">Server bilan bog'lanishda xatolik!</p>`;
+                    `<p class="text-rose-400 font-extrabold text-lg">Server bilan bog'lanishda xatolik!</p>`;
             }
         }
 
@@ -335,25 +408,43 @@
             document.getElementById("stat-dislikes").innerText = me.dislikes;
             document.getElementById("stat-refs").innerText = me.ref_count;
 
-            document.getElementById("prof-name").value = me.full_name;
+            const avatarSrc = resolveAvatar(me.avatar_url);
+            ["header-avatar", "prof-avatar"].forEach(id => {
+                const img = document.getElementById(id);
+                if (avatarSrc) {
+                    img.src = avatarSrc;
+                    img.classList.remove("hidden");
+                } else {
+                    img.classList.add("hidden");
+                }
+            });
+
+            document.getElementById("prof-phone-display").innerText =
+                me.phone ? `📞 Raqam: ${me.phone}` : "📞 Raqam: kiritilmagan";
+            document.getElementById("prof-first-name").value = me.first_name || "";
+            document.getElementById("prof-last-name").value = me.last_name || "";
+            document.getElementById("prof-phone").value = me.phone || "";
             document.getElementById("prof-role").value = me.role;
-            document.getElementById("prof-bio").value = me.bio || "";
             document.getElementById("ref-link-input").value = me.ref_link;
         }
 
         function createReactionButtons(item) {
             if (item.user_id === userId) {
-                return `<span class="text-xs text-slate-400 font-semibold">Sizning profilingiz</span>`;
+                return `<span class="text-xs text-slate-400 font-semibold">Siz</span>`;
             }
-            const likeActive = item.my_reaction === "like" ? "bg-emerald-600 text-white" : "bg-slate-800 text-emerald-300 border border-slate-700";
-            const dislikeActive = item.my_reaction === "dislike" ? "bg-rose-600 text-white" : "bg-slate-800 text-rose-300 border border-slate-700";
+            const likeActive = item.my_reaction === "like"
+                ? "bg-emerald-600 text-white"
+                : "bg-black/50 text-emerald-300 border border-white/10";
+            const dislikeActive = item.my_reaction === "dislike"
+                ? "bg-rose-600 text-white"
+                : "bg-black/50 text-rose-300 border border-white/10";
 
             return `
                 <div class="inline-flex gap-1.5">
-                    <button onclick="sendReaction(${item.user_id}, 'like')" class="${likeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold transition active:scale-95">
+                    <button onclick="sendReaction(${item.user_id}, 'like')" class="${likeActive} px-2.5 py-1.5 rounded-xl text-sm font-black active:scale-95 transition">
                         👍 ${item.likes}
                     </button>
-                    <button onclick="sendReaction(${item.user_id}, 'dislike')" class="${dislikeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold transition active:scale-95">
+                    <button onclick="sendReaction(${item.user_id}, 'dislike')" class="${dislikeActive} px-2.5 py-1.5 rounded-xl text-sm font-black active:scale-95 transition">
                         👎 ${item.dislikes}
                     </button>
                 </div>
@@ -368,18 +459,23 @@
             }
             tbody.innerHTML = items.map(u => {
                 const medal = u.rank === 1 ? "🥇" : u.rank === 2 ? "🥈" : u.rank === 3 ? "🥉" : u.rank;
-                const uname = u.username ? `@${u.username}` : `ID: ${u.user_id}`;
+                const subInfo = [u.username ? `@${u.username}` : `ID: ${u.user_id}`, u.phone].filter(Boolean).join(" • ");
                 return `
-                    <tr class="hover:bg-slate-800/40">
-                        <td class="py-3 pr-2 font-extrabold text-base text-slate-200">${medal}</td>
-                        <td class="py-3 px-2">
-                            <div class="font-bold text-base leading-tight">${escapeHtml(u.full_name)}</div>
-                            <div class="text-xs text-slate-400">${escapeHtml(uname)}${u.bio ? " • " + escapeHtml(u.bio) : ""}</div>
+                    <tr class="hover:bg-white/5 transition">
+                        <td class="py-3 pr-1.5 font-black text-base text-slate-200">${medal}</td>
+                        <td class="py-3 px-1.5">
+                            <div class="flex items-center gap-2.5">
+                                ${avatarHtml(u, "w-10 h-10")}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-base text-white truncate">${escapeHtml(u.full_name)}</div>
+                                    <div class="text-xs text-slate-400 truncate">${escapeHtml(subInfo)}</div>
+                                </div>
+                            </div>
                         </td>
-                        <td class="py-3 px-2 text-center font-extrabold text-base ${u.score >= 0 ? "text-sky-300" : "text-rose-400"}">
+                        <td class="py-3 px-1.5 text-center font-black text-base ${u.score >= 0 ? "text-purple-300" : "text-rose-400"}">
                             ${u.score}
                         </td>
-                        <td class="py-3 pl-2 text-right whitespace-nowrap">
+                        <td class="py-3 pl-1.5 text-right whitespace-nowrap">
                             ${createReactionButtons(u)}
                         </td>
                     </tr>
@@ -404,106 +500,133 @@
                 const matches = (state.directory || []).filter(u =>
                     u.full_name.toLowerCase().includes(ql) ||
                     u.username.toLowerCase().includes(ql) ||
+                    u.phone.toLowerCase().includes(ql) ||
                     String(u.user_id) === ql
                 );
                 searchBox.classList.remove("hidden");
                 searchList.innerHTML = matches.length
                     ? matches.map(u => `
-                        <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700">
-                            <div>
-                                <div class="font-bold text-base">${escapeHtml(u.full_name)} <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${u.role === "teacher" ? "O'qituvchi" : "O'quvchi"}</span></div>
-                                <div class="text-xs text-slate-400">${u.username ? "@" + escapeHtml(u.username) : "ID: " + u.user_id} • Ball: <b>${u.score}</b></div>
+                        <div class="flex items-center justify-between gap-2 bg-black/50 p-3 rounded-2xl border border-white/10">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                ${avatarHtml(u, "w-10 h-10")}
+                                <div class="min-w-0">
+                                    <div class="font-bold text-base text-white truncate">${escapeHtml(u.full_name)}</div>
+                                    <div class="text-xs text-slate-400 truncate">${u.phone || (u.username ? "@" + u.username : "ID: " + u.user_id)} • Ball: <b>${u.score}</b></div>
+                                </div>
                             </div>
                             ${createReactionButtons(u)}
                         </div>
                     `).join("")
-                    : `<p class="text-slate-400 text-sm">Hech qanday profil topilmadi.</p>`;
+                    : `<p class="text-slate-400 text-sm">Profil topilmadi.</p>`;
             } else {
                 searchBox.classList.add("hidden");
             }
         }
 
-        function renderFeed(feed) {
+        function renderNews(newsList, isAdmin) {
+            document.getElementById("admin-news-box").classList.toggle("hidden", !isAdmin);
             const box = document.getElementById("feed-list");
-            if (!feed.length) {
-                box.innerHTML = `<p class="text-slate-400 text-sm py-4 text-center">Hozircha reaksiyalar lentasi bo'sh.</p>`;
+            if (!newsList.length) {
+                box.innerHTML = `<p class="text-slate-400 text-sm py-5 text-center">Hozircha yangiliklar yo'q.</p>`;
                 return;
             }
-            box.innerHTML = feed.map(item => {
-                const isLike = item.action === "like";
+            box.innerHTML = newsList.map(n => `
+                <article class="bg-black/45 p-4 rounded-2xl border border-white/10 space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-black text-base text-rose-300">${escapeHtml(n.title)}</h3>
+                        <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 shrink-0">ADMIN</span>
+                    </div>
+                    <p class="text-sm text-slate-200 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
+                    <div class="text-xs text-slate-400 pt-1">${escapeHtml(n.author_name)} • ${escapeHtml(n.created_at || "")}</div>
+                </article>
+            `).join("");
+        }
+
+        function renderPolls(polls) {
+            const box = document.getElementById("poll-content");
+            if (!polls.length) {
+                box.innerHTML = `<div class="glass-card rounded-3xl text-center py-8 px-4 text-slate-300 font-bold text-base">Hozircha so'rovnomalar yo'q 📭</div>`;
+                return;
+            }
+
+            box.innerHTML = polls.map(poll => {
+                const hasVoted = poll.user_voted !== null;
+                const optsHtml = poll.options.map((opt, idx) => {
+                    const cnt = poll.counts[idx];
+                    const pct = poll.total_votes > 0 ? Math.round((cnt / poll.total_votes) * 100) : 0;
+                    const selected = poll.user_voted === idx;
+                    return `
+                        <button ${hasVoted ? "disabled" : ""} onclick="sendVote(${poll.poll_id}, ${idx})"
+                            class="relative w-full text-left p-3.5 rounded-2xl border overflow-hidden transition ${
+                                selected ? "border-emerald-400 bg-emerald-950/35" : "border-white/10 bg-black/45 hover:bg-white/5"
+                            }">
+                            ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-gradient-to-r from-rose-600/30 to-purple-600/30" style="width:${pct}%"></div>` : ""}
+                            <div class="relative z-10 flex justify-between items-center gap-2">
+                                <span class="font-bold text-base text-white">${escapeHtml(opt)} ${selected ? "✅" : ""}</span>
+                                ${hasVoted ? `<span class="font-black text-rose-300 text-sm shrink-0">${pct}% (${cnt})</span>` : ""}
+                            </div>
+                        </button>
+                    `;
+                }).join("");
+
                 return `
-                    <div class="flex items-center justify-between gap-3 bg-slate-900/85 p-3.5 rounded-2xl border border-slate-800">
-                        <div class="text-sm leading-snug">
-                            <span class="font-extrabold text-white">${escapeHtml(item.actor_name)}</span>
-                            <span class="text-slate-400"> ${isLike ? "layk bosdi 👍" : "dislayk bosdi 👎"} </span>
-                            <span class="font-extrabold ${isLike ? "text-emerald-300" : "text-rose-300"}">${escapeHtml(item.target_name)}</span>
-                            <span class="text-xs text-slate-400">(${item.target_role === "teacher" ? "O'qituvchi" : "O'quvchi"})</span>
+                    <div class="glass-card rounded-3xl p-5 space-y-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-black uppercase bg-purple-500/20 text-purple-300 border border-purple-500/30 px-3 py-1 rounded-full">So'rovnoma #${poll.poll_id}</span>
+                            <span class="text-xs text-slate-400 font-bold">${poll.total_votes} ta ovoz</span>
                         </div>
-                        <span class="text-lg shrink-0">${isLike ? "💚" : "💔"}</span>
+                        <h3 class="text-lg font-black text-white leading-snug">${escapeHtml(poll.question)}</h3>
+                        <div class="space-y-2.5">${optsHtml}</div>
                     </div>
                 `;
             }).join("");
         }
 
-        function renderPoll(poll) {
-            const box = document.getElementById("poll-content");
-            if (!poll) {
-                box.innerHTML = `<div class="text-center py-8 text-slate-300 font-bold text-lg">Hozircha faol so'rovnoma yo'q 📭</div>`;
-                return;
-            }
-
-            const hasVoted = poll.user_voted !== null;
-            const optsHtml = poll.options.map((opt, idx) => {
-                const cnt = poll.counts[idx];
-                const pct = poll.total_votes > 0 ? Math.round((cnt / poll.total_votes) * 100) : 0;
-                const selected = poll.user_voted === idx;
-                return `
-                    <button ${hasVoted ? "disabled" : ""} onclick="sendVote(${poll.poll_id}, ${idx})"
-                        class="relative w-full text-left p-4 rounded-2xl border overflow-hidden transition ${
-                            selected ? "border-emerald-500 bg-slate-800" : "border-slate-700 bg-slate-900/70 hover:bg-slate-800"
-                        }">
-                        ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-blue-600/25" style="width:${pct}%"></div>` : ""}
-                        <div class="relative z-10 flex justify-between items-center">
-                            <span class="font-bold text-base">${escapeHtml(opt)} ${selected ? "✅" : ""}</span>
-                            ${hasVoted ? `<span class="font-extrabold text-sky-300 text-sm">${pct}% (${cnt})</span>` : ""}
-                        </div>
-                    </button>
-                `;
-            }).join("");
-
-            box.innerHTML = `
-                <div class="flex items-center justify-between mb-3">
-                    <span class="text-xs font-extrabold uppercase bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full">Faol So'rovnoma</span>
-                    <span class="text-sm text-slate-400 font-bold">${poll.total_votes} ta ovoz</span>
-                </div>
-                <h2 class="text-xl font-extrabold mb-4 leading-snug">${escapeHtml(poll.question)}</h2>
-                <div class="space-y-3">${optsHtml}</div>
-                ${hasVoted ? `<p class="text-center text-emerald-400 font-bold mt-4 text-sm">🎉 Ovozingiz saqlandi!</p>` : ""}
-            `;
-        }
-
         async function saveProfile() {
-            const fullName = document.getElementById("prof-name").value.trim();
+            const first_name = document.getElementById("prof-first-name").value.trim();
+            const last_name = document.getElementById("prof-last-name").value.trim();
+            const phone = document.getElementById("prof-phone").value.trim();
             const role = document.getElementById("prof-role").value;
-            const bio = document.getElementById("prof-bio").value.trim();
 
             const res = await fetch(`${API_BASE}/api/profile`, {
                 method: "POST",
                 headers: API_HEADERS,
-                body: JSON.stringify({ user_id: userId, full_name: fullName, role, bio })
+                body: JSON.stringify({ user_id: userId, first_name, last_name, phone, role })
             });
             const data = await res.json();
             if (!data.ok) {
                 if (data.subscribed === false) return refreshAll();
                 return tg.showAlert(data.error || "Xatolik yuz berdi");
             }
-            tg.HapticFeedback.notificationOccurred("success");
+            tg.HapticFeedback?.notificationOccurred("success");
             tg.showAlert("Profil saqlandi!");
             refreshAll();
         }
 
+        async function publishNews() {
+            const title = document.getElementById("news-title").value.trim();
+            const body = document.getElementById("news-body").value.trim();
+            if (!body) return tg.showAlert("Yangilik matnini yozing!");
+
+            const res = await fetch(`${API_BASE}/api/news`, {
+                method: "POST",
+                headers: API_HEADERS,
+                body: JSON.stringify({ user_id: userId, title, body })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                if (data.subscribed === false) return refreshAll();
+                return tg.showAlert(data.error || "Xatolik");
+            }
+            document.getElementById("news-title").value = "";
+            document.getElementById("news-body").value = "";
+            tg.HapticFeedback?.notificationOccurred("success");
+            tg.showAlert("Yangilik joylandi!");
+            refreshAll();
+        }
+
         async function sendReaction(targetId, reaction) {
-            tg.HapticFeedback.impactOccurred("light");
+            tg.HapticFeedback?.impactOccurred("light");
             const res = await fetch(`${API_BASE}/api/react`, {
                 method: "POST",
                 headers: API_HEADERS,
@@ -518,7 +641,7 @@
         }
 
         async function sendVote(pollId, optionIndex) {
-            tg.HapticFeedback.impactOccurred("medium");
+            tg.HapticFeedback?.impactOccurred("medium");
             const res = await fetch(`${API_BASE}/api/vote`, {
                 method: "POST",
                 headers: API_HEADERS,
