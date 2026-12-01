@@ -3,95 +3,252 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Maktab So'rovnomasi</title>
+    <title>12-Maktab Platformasi</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body {
-            background-color: var(--tg-theme-bg-color, #0f172a);
+            background-color: var(--tg-theme-bg-color, #0b1120);
             color: var(--tg-theme-text-color, #f8fafc);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 16px;
         }
-        .card {
-            background: rgba(30, 41, 59, 0.85);
+        .glass {
+            background: rgba(30, 41, 59, 0.88);
             backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(148, 163, 184, 0.16);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-center p-5 select-none">
+<body class="min-h-screen pb-24 px-4 pt-5 select-none">
 
-    <!-- Yuklanish oynasi -->
-    <div id="loader" class="text-center py-10">
-        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"></div>
-        <p class="text-lg font-medium text-slate-300">Ma'lumotlar yuklanmoqda...</p>
+    <!-- Yuklanish -->
+    <div id="loader" class="text-center py-20">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-400 mx-auto mb-4"></div>
+        <p class="text-lg font-semibold text-slate-300">Yuklanmoqda...</p>
     </div>
 
-    <!-- Obuna tekshirish oynasi -->
-    <div id="sub-screen" class="hidden card rounded-3xl p-6 shadow-2xl max-w-md mx-auto w-full">
+    <!-- Obuna blokirovkasi (obuna bo'linmasa yoki olib tashlansa shu chiqadi) -->
+    <div id="lock-screen" class="hidden glass rounded-3xl p-6 max-w-md mx-auto mt-6 shadow-2xl">
         <div class="text-center mb-6">
-            <span class="text-4xl">🔒</span>
-            <h1 class="text-2xl font-bold mt-2">Ovoz berishdan oldin</h1>
-            <p class="text-slate-400 text-base mt-1">Maktabimizning rasmiy sahifalariga a'zo bo'ling</p>
+            <div class="text-4xl mb-2">🔒</div>
+            <h1 class="text-2xl font-extrabold">Obuna majburiy</h1>
+            <p class="text-slate-300 text-base mt-2 leading-relaxed">
+                Tizimdan foydalanish uchun Telegram kanalga a'zo bo'ling. Obunani bekor qilsangiz, kirish avtomatik yopiladi.
+            </p>
         </div>
 
-        <div class="space-y-4">
-            <!-- Telegram kanal -->
-            <div class="flex items-center justify-between bg-slate-800/90 p-4 rounded-2xl border border-slate-700">
+        <div class="space-y-3.5">
+            <div class="flex items-center justify-between bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
                 <div>
-                    <p class="font-bold text-lg">Telegram Kanal</p>
-                    <p id="tg-status" class="text-sm text-red-400">A'zo bo'linmagan</p>
+                    <div class="font-bold text-lg">Telegram Kanal</div>
+                    <div class="text-sm text-rose-400">Jonli tekshiriladi</div>
                 </div>
-                <button onclick="openTgChannel()" class="bg-blue-600 hover:bg-blue-500 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
+                <button onclick="openTgChannel()" class="bg-blue-600 hover:bg-blue-500 text-white font-bold px-4 py-3 rounded-xl text-base">
                     A'zo bo'lish
                 </button>
             </div>
 
-            <!-- Instagram sahifa -->
-            <div class="flex items-center justify-between bg-slate-800/90 p-4 rounded-2xl border border-slate-700">
+            <div class="flex items-center justify-between bg-slate-900/80 p-4 rounded-2xl border border-slate-700">
                 <div>
-                    <p class="font-bold text-lg">Instagram Sahifa</p>
-                    <p id="ig-status" class="text-sm text-amber-400">Tekshirilmagan</p>
+                    <div class="font-bold text-lg">Instagram Sahifa</div>
+                    <div id="ig-badge" class="text-sm text-amber-400">Tavsiya etiladi</div>
                 </div>
-                <button onclick="openIgPage()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-semibold px-5 py-3 rounded-xl text-base transition">
-                    Obuna bo'lish
+                <button onclick="openIgPage()" class="bg-gradient-to-r from-purple-600 to-pink-600 text-white font-bold px-4 py-3 rounded-xl text-base">
+                    Ochish
                 </button>
             </div>
         </div>
 
-        <button onclick="loadPoll()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-4 rounded-2xl text-lg shadow-lg transition active:scale-95">
-            ✅ Tekshirish va Davom etish
+        <button onclick="refreshAll()" class="w-full mt-6 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-4 rounded-2xl text-lg shadow-lg active:scale-95 transition">
+            ✅ Tekshirish va Kirish
         </button>
     </div>
 
-    <!-- Asosiy So'rovnoma oynasi -->
-    <div id="poll-screen" class="hidden card rounded-3xl p-6 shadow-2xl max-w-md mx-auto w-full">
-        <div class="flex items-center justify-between mb-4">
-            <span class="bg-blue-500/20 text-blue-400 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">Faol So'rovnoma</span>
-            <span id="total-votes" class="text-slate-400 text-sm font-medium">0 ta ovoz</span>
+    <!-- Asosiy Ilova -->
+    <div id="app-shell" class="hidden max-w-xl mx-auto space-y-4">
+
+        <!-- Yuqori sarlavha va qidiruv -->
+        <div class="glass rounded-3xl p-4 shadow-xl">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <div>
+                    <div class="text-xs uppercase tracking-wider text-blue-400 font-bold">12-Maktab Reyting & Opros</div>
+                    <h1 id="header-user" class="text-xl font-extrabold truncate">Profil</h1>
+                </div>
+                <button onclick="refreshAll()" class="bg-slate-800 hover:bg-slate-700 px-3.5 py-2.5 rounded-xl text-sm font-bold border border-slate-600">
+                    🔄 Yangilash
+                </button>
+            </div>
+
+            <input
+                id="search-input"
+                type="text"
+                oninput="renderSections()"
+                placeholder="🔍 Ism, @username yoki ID bo'yicha profil topish..."
+                class="w-full bg-slate-900/90 border border-slate-700 focus:border-blue-500 outline-none rounded-2xl px-4 py-3.5 text-base text-white placeholder-slate-400"
+            >
         </div>
 
-        <h2 id="poll-question" class="text-2xl font-extrabold leading-snug mb-6">Savol matni...</h2>
+        <!-- 1. REYTING BO'LIMI (O'qituvchilar va O'quvchilar alohida tablitsalari + Profil qidiruv) -->
+        <section id="tab-rating" class="space-y-4">
+            <!-- Qidiruv natijalari (qidirilganda ko'rinadi) -->
+            <div id="search-results-box" class="hidden glass rounded-3xl p-4">
+                <h2 class="text-lg font-extrabold mb-3 text-amber-300">🔎 Topilgan profillar</h2>
+                <div id="search-results-list" class="space-y-3"></div>
+            </div>
 
-        <div id="options-container" class="space-y-3.5">
-            <!-- Variantlar JS orqali qo'shiladi -->
-        </div>
+            <!-- O'qituvchilar Reyting Tablitsasi -->
+            <div class="glass rounded-3xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xl font-extrabold text-sky-300">👨‍🏫 O'qituvchilar Reytingi</h2>
+                    <span id="teachers-count" class="text-sm font-bold text-slate-400">0 ta</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400 text-sm">
+                                <th class="py-2.5 pr-2">#</th>
+                                <th class="py-2.5 px-2">F.I.Sh / Profil</th>
+                                <th class="py-2.5 px-2 text-center">Ball</th>
+                                <th class="py-2.5 pl-2 text-right">Ovoz</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachers-tbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
 
-        <p id="voted-badge" class="hidden text-center text-emerald-400 font-semibold mt-6 text-base">
-            🎉 Sizning ovozingiz qabul qilindi!
-        </p>
+            <!-- O'quvchilar Reyting Tablitsasi -->
+            <div class="glass rounded-3xl p-4 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xl font-extrabold text-emerald-300">🎓 O'quvchilar Reytingi</h2>
+                    <span id="students-count" class="text-sm font-bold text-slate-400">0 ta</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="border-b border-slate-700 text-slate-400 text-sm">
+                                <th class="py-2.5 pr-2">#</th>
+                                <th class="py-2.5 px-2">F.I.Sh / Profil</th>
+                                <th class="py-2.5 px-2 text-center">Ball</th>
+                                <th class="py-2.5 pl-2 text-right">Ovoz</th>
+                            </tr>
+                        </thead>
+                        <tbody id="students-tbody" class="divide-y divide-slate-800"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LAYKLAR LENTASI -->
+        <section id="tab-feed" class="hidden glass rounded-3xl p-4 shadow-xl">
+            <h2 class="text-xl font-extrabold mb-3 text-pink-300">🔥 Layklar va Reaksiyalar Lentasi</h2>
+            <div id="feed-list" class="space-y-3"></div>
+        </section>
+
+        <!-- 3. SO'ROVNOMA BO'LIMI -->
+        <section id="tab-poll" class="hidden glass rounded-3xl p-5 shadow-xl">
+            <div id="poll-content"></div>
+        </section>
+
+        <!-- 4. PROFIL MENUSI -->
+        <section id="tab-profile" class="hidden space-y-4">
+            <div class="glass rounded-3xl p-5 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xl font-extrabold">👤 Mening Profilim</h2>
+                    <span id="my-score-badge" class="bg-blue-500/20 text-blue-300 font-extrabold px-3.5 py-1.5 rounded-xl text-base">0 ball</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 text-center">
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+                        <div id="stat-likes" class="text-xl font-extrabold text-emerald-400">0</div>
+                        <div class="text-xs text-slate-400 mt-0.5">👍 Layk</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+                        <div id="stat-dislikes" class="text-xl font-extrabold text-rose-400">0</div>
+                        <div class="text-xs text-slate-400 mt-0.5">👎 Dislayk</div>
+                    </div>
+                    <div class="bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
+                        <div id="stat-refs" class="text-xl font-extrabold text-amber-300">0</div>
+                        <div class="text-xs text-slate-400 mt-0.5">👥 Referal</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Ism va Familiya</label>
+                    <input id="prof-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Rolni tanlang</label>
+                    <select id="prof-role" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white">
+                        <option value="student">🎓 O'quvchi</option>
+                        <option value="teacher">👨‍🏫 O'qituvchi</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-bold text-slate-300 mb-1.5">Qisqacha ma'lumot (Bio / Sinf / Fan)</label>
+                    <textarea id="prof-bio" rows="2" placeholder="Masalan: 11-A sinf yoki Matematika ustozi" class="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-base text-white"></textarea>
+                </div>
+
+                <button onclick="saveProfile()" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-extrabold py-3.5 rounded-2xl text-lg transition active:scale-95">
+                    💾 Profilni Saqlash
+                </button>
+            </div>
+
+            <!-- Referal Havola Kartasi -->
+            <div class="glass rounded-3xl p-5 shadow-xl space-y-3">
+                <h3 class="text-lg font-extrabold text-amber-300">🔗 Shaxsiy Referal Havola</h3>
+                <p class="text-sm text-slate-300">Do'stlaringizni taklif qiling — ular sizning havolangiz orqali kirsalar, referal hisobingiz oshadi.</p>
+                <div class="flex gap-2">
+                    <input id="ref-link-input" type="text" readonly class="flex-1 bg-slate-900 border border-slate-700 rounded-2xl px-3.5 py-3 text-sm text-sky-300">
+                    <button onclick="copyRefLink()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 py-3 rounded-2xl text-sm shrink-0">
+                        Nusxalash
+                    </button>
+                </div>
+            </div>
+        </section>
     </div>
+
+    <!-- Pastki Menyu -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-slate-950/95 backdrop-blur-md border-t border-slate-800 px-2 py-2 z-40">
+        <div class="max-w-xl mx-auto grid grid-cols-4 gap-1">
+            <button onclick="switchTab('rating')" id="nav-rating" class="flex flex-col items-center py-2 rounded-2xl text-blue-400 bg-blue-500/15 font-bold text-xs">
+                <span class="text-lg">🏆</span>
+                <span>Reyting</span>
+            </button>
+            <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
+                <span class="text-lg">🔥</span>
+                <span>Lenta</span>
+            </button>
+            <button onclick="switchTab('poll')" id="nav-poll" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
+                <span class="text-lg">📊</span>
+                <span>Opros</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs">
+                <span class="text-lg">👤</span>
+                <span>Profil</span>
+            </button>
+        </div>
+    </nav>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.expand();
 
+        // Backend API manzili (cloudflared yoki VPS HTTPS manzilingiz)
         const API_BASE = "https://queens-reduced-neon-reproduction.trycloudflare.com";
-        const userId = tg.initDataUnsafe?.user?.id || 123456789;
-        
-        let igVisited = localStorage.getItem("ig_visited") === "true";
-        let tgUrl = "";
-        let igUrl = "";
+
+        const tgUser = tg.initDataUnsafe?.user || {};
+        const userId = tgUser.id || 123456789;
+        const tgFullName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || `Foydalanuvchi ${userId}`;
+        const tgUsername = tgUser.username || "";
+
+        let state = null;
+        let currentTab = "rating";
+        let tgUrl = "https://t.me/maktab12navoiy";
+        let igUrl = "https://instagram.com/maktab12navoiy";
 
         function openTgChannel() {
             if (tg.openTelegramLink && tgUrl) {
@@ -107,91 +264,252 @@
             } else if (igUrl) {
                 window.open(igUrl, "_blank");
             }
-            markIgClicked();
+            document.getElementById("ig-badge").innerText = "Ochildi ✓";
+            document.getElementById("ig-badge").className = "text-sm text-emerald-400";
         }
 
-        function markIgClicked() {
-            setTimeout(() => {
-                igVisited = true;
-                localStorage.setItem("ig_visited", "true");
-                document.getElementById("ig-status").innerText = "Ko'rib chiqildi ✓";
-                document.getElementById("ig-status").className = "text-sm text-emerald-400";
-            }, 2000);
+        function switchTab(tab) {
+            currentTab = tab;
+            ["rating", "feed", "poll", "profile"].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+                const btn = document.getElementById(`nav-${t}`);
+                if (t === tab) {
+                    btn.className = "flex flex-col items-center py-2 rounded-2xl text-blue-400 bg-blue-500/15 font-bold text-xs";
+                } else {
+                    btn.className = "flex flex-col items-center py-2 rounded-2xl text-slate-400 font-bold text-xs";
+                }
+            });
         }
 
-        async function loadPoll() {
+        async function refreshAll() {
             document.getElementById("loader").classList.remove("hidden");
-            document.getElementById("sub-screen").classList.add("hidden");
-            document.getElementById("poll-screen").classList.add("hidden");
+            document.getElementById("lock-screen").classList.add("hidden");
+            document.getElementById("app-shell").classList.add("hidden");
+            document.getElementById("bottom-nav").classList.add("hidden");
 
             try {
-                const res = await fetch(`${API_BASE}/api/poll?user_id=${userId}`);
+                const params = new URLSearchParams({
+                    user_id: userId,
+                    full_name: tgFullName,
+                    username: tgUsername
+                });
+                const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`);
                 const data = await res.json();
 
                 document.getElementById("loader").classList.add("hidden");
 
-                if (data.status === "empty") {
-                    document.body.innerHTML = `<div class="text-center text-xl font-bold p-6">Hozircha faol so'rovnomalar yo'q 📭</div>`;
+                if (data.tg_url) tgUrl = data.tg_url;
+                if (data.ig_url) igUrl = data.ig_url;
+
+                if (!data.subscribed) {
+                    document.getElementById("lock-screen").classList.remove("hidden");
                     return;
                 }
 
-                tgUrl = data.tg_url;
-                igUrl = data.ig_url;
+                state = data;
+                document.getElementById("app-shell").classList.remove("hidden");
+                document.getElementById("bottom-nav").classList.remove("hidden");
 
-                if (data.tg_subscribed) {
-                    document.getElementById("tg-status").innerText = "A'zo bo'lingan ✓";
-                    document.getElementById("tg-status").className = "text-sm text-emerald-400";
-                }
-                if (igVisited) {
-                    document.getElementById("ig-status").innerText = "Obuna tasdiqlangan ✓";
-                    document.getElementById("ig-status").className = "text-sm text-emerald-400";
-                }
-
-                if (!data.tg_subscribed || !igVisited) {
-                    document.getElementById("sub-screen").classList.remove("hidden");
-                    return;
-                }
-
-                renderPoll(data);
-                document.getElementById("poll-screen").classList.remove("hidden");
+                populateProfile(data.me);
+                renderSections();
+                renderFeed(data.feed || []);
+                renderPoll(data.poll);
+                switchTab(currentTab);
 
             } catch (err) {
-                document.getElementById("loader").innerHTML = `<p class="text-red-400">Server bilan bog'lanishda xatolik!</p>`;
+                document.getElementById("loader").innerHTML =
+                    `<p class="text-rose-400 font-bold text-lg">Server bilan bog'lanishda xatolik!</p>`;
             }
         }
 
-        function renderPoll(data) {
-            document.getElementById("poll-question").innerText = data.question;
-            document.getElementById("total-votes").innerText = `${data.total_votes} ta ovoz`;
-            const container = document.getElementById("options-container");
-            container.innerHTML = "";
+        function populateProfile(me) {
+            const roleLabel = me.role === "teacher" ? "👨‍🏫 O'qituvchi" : "🎓 O'quvchi";
+            document.getElementById("header-user").innerText = `${me.full_name} • ${roleLabel}`;
+            document.getElementById("my-score-badge").innerText = `${me.score} ball`;
+            document.getElementById("stat-likes").innerText = me.likes;
+            document.getElementById("stat-dislikes").innerText = me.dislikes;
+            document.getElementById("stat-refs").innerText = me.ref_count;
 
-            const hasVoted = data.user_voted !== null;
-            if (hasVoted) {
-                document.getElementById("voted-badge").classList.remove("hidden");
+            document.getElementById("prof-name").value = me.full_name;
+            document.getElementById("prof-role").value = me.role;
+            document.getElementById("prof-bio").value = me.bio || "";
+            document.getElementById("ref-link-input").value = me.ref_link;
+        }
+
+        function createReactionButtons(item) {
+            if (item.user_id === userId) {
+                return `<span class="text-xs text-slate-400 font-semibold">Sizning profilingiz</span>`;
             }
+            const likeActive = item.my_reaction === "like" ? "bg-emerald-600 text-white" : "bg-slate-800 text-emerald-300 border border-slate-700";
+            const dislikeActive = item.my_reaction === "dislike" ? "bg-rose-600 text-white" : "bg-slate-800 text-rose-300 border border-slate-700";
 
-            data.options.forEach((opt, idx) => {
-                const count = data.counts[idx];
-                const percent = data.total_votes > 0 ? Math.round((count / data.total_votes) * 100) : 0;
-                const isSelected = data.user_voted === idx;
+            return `
+                <div class="inline-flex gap-1.5">
+                    <button onclick="sendReaction(${item.user_id}, 'like')" class="${likeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold transition active:scale-95">
+                        👍 ${item.likes}
+                    </button>
+                    <button onclick="sendReaction(${item.user_id}, 'dislike')" class="${dislikeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold transition active:scale-95">
+                        👎 ${item.dislikes}
+                    </button>
+                </div>
+            `;
+        }
 
-                const btn = document.createElement("button");
-                btn.disabled = hasVoted;
-                btn.onclick = () => sendVote(data.poll_id, idx);
-                btn.className = `relative w-full text-left p-4 rounded-2xl border overflow-hidden transition ${
-                    isSelected ? "border-emerald-500 bg-slate-800" : "border-slate-700 bg-slate-800/60 hover:bg-slate-800"
-                }`;
+        function renderTableRows(tbodyId, items) {
+            const tbody = document.getElementById(tbodyId);
+            if (!items || items.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 text-sm">Hozircha ma'lumot yo'q</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = items.map(u => {
+                const medal = u.rank === 1 ? "🥇" : u.rank === 2 ? "🥈" : u.rank === 3 ? "🥉" : u.rank;
+                const uname = u.username ? `@${u.username}` : `ID: ${u.user_id}`;
+                return `
+                    <tr class="hover:bg-slate-800/40">
+                        <td class="py-3 pr-2 font-extrabold text-base text-slate-200">${medal}</td>
+                        <td class="py-3 px-2">
+                            <div class="font-bold text-base leading-tight">${escapeHtml(u.full_name)}</div>
+                            <div class="text-xs text-slate-400">${escapeHtml(uname)}${u.bio ? " • " + escapeHtml(u.bio) : ""}</div>
+                        </td>
+                        <td class="py-3 px-2 text-center font-extrabold text-base ${u.score >= 0 ? "text-sky-300" : "text-rose-400"}">
+                            ${u.score}
+                        </td>
+                        <td class="py-3 pl-2 text-right whitespace-nowrap">
+                            ${createReactionButtons(u)}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
 
-                btn.innerHTML = `
-                    ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-blue-600/25 transition-all duration-500" style="width: ${percent}%"></div>` : ""}
-                    <div class="relative flex justify-between items-center z-10">
-                        <span class="font-bold text-lg">${opt} ${isSelected ? "✅" : ""}</span>
-                        ${hasVoted ? `<span class="font-extrabold text-blue-400 text-base">${percent}% (${count})</span>` : ""}
+        function renderSections() {
+            if (!state) return;
+            const q = document.getElementById("search-input").value.trim();
+
+            document.getElementById("teachers-count").innerText = `${state.teachers.length} ta`;
+            document.getElementById("students-count").innerText = `${state.students.length} ta`;
+
+            renderTableRows("teachers-tbody", state.teachers);
+            renderTableRows("students-tbody", state.students);
+
+            const searchBox = document.getElementById("search-results-box");
+            const searchList = document.getElementById("search-results-list");
+            if (q) {
+                const ql = q.toLowerCase();
+                const matches = (state.directory || []).filter(u =>
+                    u.full_name.toLowerCase().includes(ql) ||
+                    u.username.toLowerCase().includes(ql) ||
+                    String(u.user_id) === ql
+                );
+                searchBox.classList.remove("hidden");
+                searchList.innerHTML = matches.length
+                    ? matches.map(u => `
+                        <div class="flex items-center justify-between gap-2 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700">
+                            <div>
+                                <div class="font-bold text-base">${escapeHtml(u.full_name)} <span class="text-xs px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${u.role === "teacher" ? "O'qituvchi" : "O'quvchi"}</span></div>
+                                <div class="text-xs text-slate-400">${u.username ? "@" + escapeHtml(u.username) : "ID: " + u.user_id} • Ball: <b>${u.score}</b></div>
+                            </div>
+                            ${createReactionButtons(u)}
+                        </div>
+                    `).join("")
+                    : `<p class="text-slate-400 text-sm">Hech qanday profil topilmadi.</p>`;
+            } else {
+                searchBox.classList.add("hidden");
+            }
+        }
+
+        function renderFeed(feed) {
+            const box = document.getElementById("feed-list");
+            if (!feed.length) {
+                box.innerHTML = `<p class="text-slate-400 text-sm py-4 text-center">Hozircha reaksiyalar lentasi bo'sh.</p>`;
+                return;
+            }
+            box.innerHTML = feed.map(item => {
+                const isLike = item.action === "like";
+                return `
+                    <div class="flex items-center justify-between gap-3 bg-slate-900/85 p-3.5 rounded-2xl border border-slate-800">
+                        <div class="text-sm leading-snug">
+                            <span class="font-extrabold text-white">${escapeHtml(item.actor_name)}</span>
+                            <span class="text-slate-400"> ${isLike ? "layk bosdi 👍" : "dislayk bosdi 👎"} </span>
+                            <span class="font-extrabold ${isLike ? "text-emerald-300" : "text-rose-300"}">${escapeHtml(item.target_name)}</span>
+                            <span class="text-xs text-slate-400">(${item.target_role === "teacher" ? "O'qituvchi" : "O'quvchi"})</span>
+                        </div>
+                        <span class="text-lg shrink-0">${isLike ? "💚" : "💔"}</span>
                     </div>
                 `;
-                container.appendChild(btn);
+            }).join("");
+        }
+
+        function renderPoll(poll) {
+            const box = document.getElementById("poll-content");
+            if (!poll) {
+                box.innerHTML = `<div class="text-center py-8 text-slate-300 font-bold text-lg">Hozircha faol so'rovnoma yo'q 📭</div>`;
+                return;
+            }
+
+            const hasVoted = poll.user_voted !== null;
+            const optsHtml = poll.options.map((opt, idx) => {
+                const cnt = poll.counts[idx];
+                const pct = poll.total_votes > 0 ? Math.round((cnt / poll.total_votes) * 100) : 0;
+                const selected = poll.user_voted === idx;
+                return `
+                    <button ${hasVoted ? "disabled" : ""} onclick="sendVote(${poll.poll_id}, ${idx})"
+                        class="relative w-full text-left p-4 rounded-2xl border overflow-hidden transition ${
+                            selected ? "border-emerald-500 bg-slate-800" : "border-slate-700 bg-slate-900/70 hover:bg-slate-800"
+                        }">
+                        ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-blue-600/25" style="width:${pct}%"></div>` : ""}
+                        <div class="relative z-10 flex justify-between items-center">
+                            <span class="font-bold text-base">${escapeHtml(opt)} ${selected ? "✅" : ""}</span>
+                            ${hasVoted ? `<span class="font-extrabold text-sky-300 text-sm">${pct}% (${cnt})</span>` : ""}
+                        </div>
+                    </button>
+                `;
+            }).join("");
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase bg-blue-500/20 text-blue-300 px-3 py-1 rounded-full">Faol So'rovnoma</span>
+                    <span class="text-sm text-slate-400 font-bold">${poll.total_votes} ta ovoz</span>
+                </div>
+                <h2 class="text-xl font-extrabold mb-4 leading-snug">${escapeHtml(poll.question)}</h2>
+                <div class="space-y-3">${optsHtml}</div>
+                ${hasVoted ? `<p class="text-center text-emerald-400 font-bold mt-4 text-sm">🎉 Ovozingiz saqlandi!</p>` : ""}
+            `;
+        }
+
+        async function saveProfile() {
+            const fullName = document.getElementById("prof-name").value.trim();
+            const role = document.getElementById("prof-role").value;
+            const bio = document.getElementById("prof-bio").value.trim();
+
+            const res = await fetch(`${API_BASE}/api/profile`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ user_id: userId, full_name: fullName, role, bio })
             });
+            const data = await res.json();
+            if (!data.ok) {
+                if (data.subscribed === false) return refreshAll();
+                return tg.showAlert(data.error || "Xatolik yuz berdi");
+            }
+            tg.HapticFeedback.notificationOccurred("success");
+            tg.showAlert("Profil saqlandi!");
+            refreshAll();
+        }
+
+        async function sendReaction(targetId, reaction) {
+            tg.HapticFeedback.impactOccurred("light");
+            const res = await fetch(`${API_BASE}/api/react`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ voter_id: userId, target_id: targetId, reaction })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                if (data.subscribed === false) return refreshAll();
+                return tg.showAlert(data.error || "Xatolik");
+            }
+            refreshAll();
         }
 
         async function sendVote(pollId, optionIndex) {
@@ -201,15 +519,30 @@
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ user_id: userId, poll_id: pollId, option_index: optionIndex })
             });
-            const result = await res.json();
-            if (result.ok) {
-                loadPoll();
-            } else {
-                tg.showAlert(result.error);
+            const data = await res.json();
+            if (!data.ok) {
+                if (data.subscribed === false) return refreshAll();
+                return tg.showAlert(data.error || "Xatolik");
             }
+            refreshAll();
         }
 
-        loadPoll();
+        function copyRefLink() {
+            const input = document.getElementById("ref-link-input");
+            input.select();
+            navigator.clipboard?.writeText(input.value);
+            tg.showAlert("Referal havola nusxalandi!");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        refreshAll();
     </script>
 </body>
 </html>
