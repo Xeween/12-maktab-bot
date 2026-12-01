@@ -28,7 +28,7 @@
         <p class="text-lg font-semibold text-slate-300">Yuklanmoqda...</p>
     </div>
 
-    <!-- Obuna blokirovkasi (obuna bo'linmasa yoki olib tashlansa shu chiqadi) -->
+    <!-- Obuna blokirovkasi -->
     <div id="lock-screen" class="hidden glass rounded-3xl p-6 max-w-md mx-auto mt-6 shadow-2xl">
         <div class="text-center mb-6">
             <div class="text-4xl mb-2">🔒</div>
@@ -89,9 +89,8 @@
             >
         </div>
 
-        <!-- 1. REYTING BO'LIMI (O'qituvchilar va O'quvchilar alohida tablitsalari + Profil qidiruv) -->
+        <!-- 1. REYTING BO'LIMI -->
         <section id="tab-rating" class="space-y-4">
-            <!-- Qidiruv natijalari (qidirilganda ko'rinadi) -->
             <div id="search-results-box" class="hidden glass rounded-3xl p-4">
                 <h2 class="text-lg font-extrabold mb-3 text-amber-300">🔎 Topilgan profillar</h2>
                 <div id="search-results-list" class="space-y-3"></div>
@@ -237,7 +236,12 @@
         const tg = window.Telegram.WebApp;
         tg.expand();
 
-       const API_BASE = "https://edging-debug-cork.ngrok-free.dev";
+        const API_BASE = "https://edging-debug-cork.ngrok-free.dev";
+
+        const API_HEADERS = {
+            "Content-Type": "application/json",
+            "ngrok-skip-browser-warning": "true"
+        };
 
         const tgUser = tg.initDataUnsafe?.user || {};
         const userId = tgUser.id || 123456789;
@@ -292,7 +296,9 @@
                     full_name: tgFullName,
                     username: tgUsername
                 });
-                const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`);
+                const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`, {
+                    headers: { "ngrok-skip-browser-warning": "true" }
+                });
                 const data = await res.json();
 
                 document.getElementById("loader").classList.add("hidden");
@@ -483,7 +489,7 @@
 
             const res = await fetch(`${API_BASE}/api/profile`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: API_HEADERS,
                 body: JSON.stringify({ user_id: userId, full_name: fullName, role, bio })
             });
             const data = await res.json();
@@ -500,7 +506,7 @@
             tg.HapticFeedback.impactOccurred("light");
             const res = await fetch(`${API_BASE}/api/react`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: API_HEADERS,
                 body: JSON.stringify({ voter_id: userId, target_id: targetId, reaction })
             });
             const data = await res.json();
@@ -515,7 +521,7 @@
             tg.HapticFeedback.impactOccurred("medium");
             const res = await fetch(`${API_BASE}/api/vote`, {
                 method: "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: API_HEADERS,
                 body: JSON.stringify({ user_id: userId, poll_id: pollId, option_index: optionIndex })
             });
             const data = await res.json();
