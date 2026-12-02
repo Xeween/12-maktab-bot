@@ -1,818 +1,1382 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>12-Maktab • Rasmiy Platforma</title>
-    <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        body {
-            background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 55%, #ffffff 100%);
-            color: #0f172a;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            font-size: 17px;
-        }
-        .biz-card {
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
-        }
-        .biz-btn-primary {
-            background: linear-gradient(135deg, #0284c7 0%, #16a34a 100%);
-            color: #ffffff;
-            box-shadow: 0 6px 18px rgba(22, 163, 74, 0.25);
-        }
-        .biz-btn-primary:active {
-            transform: scale(0.98);
-        }
-        .nav-active {
-            background: linear-gradient(135deg, #16a34a 0%, #0284c7 100%);
-            color: #ffffff;
-            box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
-        }
-    </style>
-</head>
-<body class="min-h-screen pb-28 px-3.5 pt-4 select-none">
+import asyncio
+import json
+import os
+import uuid
+import aiosqlite
+from aiohttp import web
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command
+from aiogram.types import (
+    WebAppInfo,
+    InlineKeyboardMarkup,
+    InlineKeyboardButton,
+    CallbackQuery,
+)
 
-    <!-- Yuklanish -->
-    <div id="loader" class="text-center py-24">
-        <div class="w-12 h-12 rounded-full border-4 border-sky-200 border-t-emerald-600 animate-spin mx-auto mb-4"></div>
-        <p class="text-base font-bold text-slate-700">12-Maktab tizimi yuklanmoqda...</p>
-    </div>
+# ================= SOZLAMALAR =================
+BOT_TOKEN = "9012258153:AAGMHkYYhnzO9TfuC09M5NJXZskoIS3_lhA"
+BOT_USERNAME = "maktab12navoiy_bot"
+ADMIN_IDS = [8745030234]
 
-    <!-- Obuna blokirovkasi -->
-    <div id="lock-screen" class="hidden biz-card rounded-3xl p-6 max-w-md mx-auto mt-6">
-        <div class="text-center mb-5">
-            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 text-2xl font-black mb-3">
-                🏫
-            </div>
-            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">12-Maktab Boti</div>
-            <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Kanalga obuna majburiy</h1>
-            <p class="text-slate-600 text-base mt-2 leading-relaxed">
-                12-Maktab platformasiga kirish uchun rasmiy Telegram kanalga a'zo bo'ling.
-            </p>
-        </div>
+CHANNEL_ID = "@maktab12navoiy"
+CHANNEL_URL = "https://t.me/maktab12navoiy"
+INSTAGRAM_URL = "https://instagram.com/maktab12navoiy"
+WEBAPP_URL = "https://12-maktab-bot.vercel.app"
 
-        <div class="space-y-3">
-            <div class="flex items-center justify-between bg-sky-50 p-4 rounded-2xl border border-sky-200">
-                <div>
-                    <div class="font-bold text-base text-slate-900">12-Maktab Telegram Kanal</div>
-                    <div class="text-xs font-semibold text-sky-700">Jonli tekshiriladi</div>
-                </div>
-                <button onclick="openTgChannel()" class="biz-btn-primary font-bold px-4 py-2.5 rounded-xl text-sm transition">
-                    A'zo bo'lish
-                </button>
-            </div>
+DB_NAME = "school_system.db"
+AVATAR_DIR = "avatars"
+MEDIA_DIR = "news_media"
 
-            <div class="flex items-center justify-between bg-emerald-50 p-4 rounded-2xl border border-emerald-200">
-                <div>
-                    <div class="font-bold text-base text-slate-900">Instagram Sahifa</div>
-                    <div id="ig-badge" class="text-xs font-semibold text-emerald-700">Rasmiy sahifa</div>
-                </div>
-                <button onclick="openIgPage()" class="bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-4 py-2.5 rounded-xl text-sm transition">
-                    Ochish
-                </button>
-            </div>
-        </div>
+DEFAULT_BELLS = [
+    "1-dars: 08:30 - 09:15",
+    "2-dars: 09:25 - 10:10",
+    "3-dars: 10:20 - 11:05",
+    "4-dars: 11:15 - 12:00",
+    "5-dars: 12:10 - 12:55",
+    "6-dars: 13:05 - 13:50",
+]
+# ==============================================
 
-        <button onclick="refreshAll()" class="w-full mt-5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3.5 rounded-2xl text-base shadow transition">
-            ✅ Tekshirish va Kirish
-        </button>
-    </div>
+os.makedirs(AVATAR_DIR, exist_ok=True)
+os.makedirs(MEDIA_DIR, exist_ok=True)
 
-    <!-- Asosiy Ilova -->
-    <div id="app-shell" class="hidden max-w-xl mx-auto space-y-4">
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
 
-        <!-- Yuqori Header, KPI va Qidiruv -->
-        <div class="biz-card rounded-3xl p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2.5">
-                <div class="flex items-center gap-3 min-w-0">
-                    <img id="header-avatar" src="" alt="" class="w-13 h-13 rounded-2xl object-cover border-2 border-emerald-500 bg-sky-100 shrink-0 hidden">
-                    <div class="min-w-0">
-                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                            🏫 12-Maktab Boti
-                        </span>
-                        <h1 id="header-user" class="text-lg font-extrabold text-slate-900 truncate mt-1">Profil</h1>
-                    </div>
-                </div>
-                <button onclick="refreshAll()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-2.5 rounded-2xl text-xs font-extrabold shrink-0 transition">
-                    🔄 Yangilash
-                </button>
-            </div>
+setup_states: dict[int, dict] = {}
 
-            <!-- Qisqa statistika kartalari -->
-            <div class="grid grid-cols-3 gap-2 text-center">
-                <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl py-2 px-2">
-                    <div id="kpi-students" class="text-base font-extrabold text-emerald-800">0</div>
-                    <div class="text-[11px] font-semibold text-slate-600">O'quvchilar</div>
-                </div>
-                <div class="bg-sky-50/90 border border-sky-200 rounded-2xl py-2 px-2">
-                    <div id="kpi-teachers" class="text-base font-extrabold text-sky-800">0</div>
-                    <div class="text-[11px] font-semibold text-slate-600">O'qituvchilar</div>
-                </div>
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl py-2 px-2">
-                    <div id="kpi-polls" class="text-base font-extrabold text-slate-800">0</div>
-                    <div class="text-[11px] font-semibold text-slate-600">So'rovnomalar</div>
-                </div>
-            </div>
 
-            <input
-                id="search-input"
-                type="text"
-                oninput="renderSections()"
-                placeholder="🔍 Ism, familiya yoki @username bo'yicha qidirish..."
-                class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900 placeholder-slate-400 transition"
-            >
-        </div>
+def get_badge(ref_count: int) -> str:
+    if ref_count >= 15:
+        return "👑 Maktab Lideri"
+    if ref_count >= 5:
+        return "🔥 Faol Targ'ibotchi"
+    return ""
 
-        <!-- 1. LENTA (BIRINCHI MENU — MATN + RASM + GIF, FAQAT ADMIN YOZADI) -->
-        <section id="tab-feed" class="space-y-4">
-            <div id="admin-news-box" class="hidden biz-card rounded-3xl p-4 space-y-3 border-l-4 border-l-emerald-600">
-                <h2 class="text-base font-extrabold text-emerald-800">✍️ Yangilik Joylash (Admin)</h2>
-                <input
-                    id="news-title"
-                    type="text"
-                    placeholder="Yangilik sarlavhasi..."
-                    class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900"
-                >
-                <textarea
-                    id="news-body"
-                    rows="3"
-                    placeholder="Yangilik matni..."
-                    class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900"
-                ></textarea>
 
-                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 space-y-2">
-                    <div class="text-xs font-extrabold text-sky-900">🖼 Rasm yoki GIF biriktirish (ixtiyoriy)</div>
-                    <input
-                        id="news-media-file"
-                        type="file"
-                        accept="image/*,.gif"
-                        class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700"
-                    >
-                    <input
-                        id="news-media-url"
-                        type="url"
-                        placeholder="Yoki rasm / GIF havolasi (https://...)"
-                        class="w-full bg-white border border-slate-300 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-900"
-                    >
-                </div>
+async def _ensure_columns(db: aiosqlite.Connection, table: str, columns: dict[str, str]):
+    cur = await db.execute(f"PRAGMA table_info({table})")
+    existing = {row[1] for row in await cur.fetchall()}
+    for col_name, col_def in columns.items():
+        if col_name not in existing:
+            await db.execute(f"ALTER TABLE {table} ADD COLUMN {col_name} {col_def}")
 
-                <button onclick="publishNews()" class="w-full biz-btn-primary font-extrabold py-3.5 rounded-2xl text-base transition">
-                    📢 Yangilikni Chop Etish
-                </button>
-            </div>
 
-            <div class="biz-card rounded-3xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-lg font-extrabold text-slate-900">📰 12-Maktab Yangiliklar Lentasi</h2>
-                    <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Rasmiy</span>
-                </div>
-                <div id="feed-list" class="space-y-3.5"></div>
-            </div>
-        </section>
+async def init_db():
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS users (
+                user_id INTEGER PRIMARY KEY,
+                username TEXT,
+                first_name TEXT NOT NULL DEFAULT '',
+                last_name TEXT NOT NULL DEFAULT '',
+                full_name TEXT NOT NULL,
+                class_name TEXT NOT NULL DEFAULT '10-D',
+                avatar_url TEXT DEFAULT '',
+                role TEXT DEFAULT 'student',
+                profile_completed INTEGER DEFAULT 0,
+                ref_by INTEGER,
+                ref_count INTEGER DEFAULT 0,
+                bonus_points INTEGER DEFAULT 0,
+                likes INTEGER DEFAULT 0,
+                dislikes INTEGER DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS reactions (
+                voter_id INTEGER NOT NULL,
+                target_id INTEGER NOT NULL,
+                reaction TEXT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (voter_id, target_id)
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS news (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                author_id INTEGER NOT NULL,
+                title TEXT NOT NULL,
+                body TEXT NOT NULL,
+                media_url TEXT DEFAULT '',
+                media_type TEXT DEFAULT '',
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS polls (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                question TEXT NOT NULL,
+                options TEXT NOT NULL,
+                is_active INTEGER DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS votes (
+                user_id INTEGER,
+                poll_id INTEGER,
+                option_index INTEGER,
+                PRIMARY KEY (user_id, poll_id)
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS schedules (
+                class_name TEXT PRIMARY KEY,
+                lessons_json TEXT NOT NULL,
+                updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS kudos (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                from_user_id INTEGER NOT NULL,
+                to_name TEXT NOT NULL,
+                message TEXT NOT NULL,
+                is_approved INTEGER DEFAULT 0,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS quizzes (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                question TEXT NOT NULL,
+                options_json TEXT NOT NULL,
+                correct_index INTEGER NOT NULL,
+                reward_points INTEGER DEFAULT 1,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            )
+        """)
+        await db.execute("""
+            CREATE TABLE IF NOT EXISTS quiz_attempts (
+                user_id INTEGER NOT NULL,
+                quiz_id INTEGER NOT NULL,
+                chosen_index INTEGER NOT NULL,
+                is_correct INTEGER NOT NULL,
+                PRIMARY KEY (user_id, quiz_id)
+            )
+        """)
 
-        <!-- 2. OVOZ BERISH (IKKINCHI MENU) -->
-        <section id="tab-poll" class="hidden space-y-4">
-            <div id="poll-content" class="space-y-4"></div>
-        </section>
+        await _ensure_columns(
+            db,
+            "users",
+            {
+                "class_name": "TEXT NOT NULL DEFAULT '10-D'",
+                "avatar_url": "TEXT DEFAULT ''",
+                "role": "TEXT DEFAULT 'student'",
+                "profile_completed": "INTEGER DEFAULT 0",
+                "ref_by": "INTEGER",
+                "ref_count": "INTEGER DEFAULT 0",
+                "bonus_points": "INTEGER DEFAULT 0",
+                "likes": "INTEGER DEFAULT 0",
+                "dislikes": "INTEGER DEFAULT 0",
+            },
+        )
+        await _ensure_columns(
+            db,
+            "news",
+            {
+                "media_url": "TEXT DEFAULT ''",
+                "media_type": "TEXT DEFAULT ''",
+            },
+        )
 
-        <!-- 3. REYTING (UCHINCHI MENU — O'QITUVCHILAR O'QUVCHILARGA LIKE/DISLIKE BOSADI) -->
-        <section id="tab-rating" class="hidden space-y-4">
-            <div id="rating-perm-banner" class="biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-xs font-semibold text-sky-900"></div>
+        # Standart dars jadvali namunasi (10-D)
+        default_10d = [
+            "1. Informatika (104-xona)",
+            "2. Matematika (201-xona)",
+            "3. Ingliz tili (112-xona)",
+            "4. Fizika (208-xona)",
+            "5. Tarix (108-xona)",
+            "6. Ona tili (204-xona)",
+        ]
+        await db.execute(
+            "INSERT OR IGNORE INTO schedules (class_name, lessons_json) VALUES (?, ?)",
+            ("10-D", json.dumps(default_10d)),
+        )
 
-            <!-- Filtr tugmalari -->
-            <div class="grid grid-cols-3 gap-2">
-                <button onclick="setRatingFilter('all')" id="flt-all" class="py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white">Barchasi</button>
-                <button onclick="setRatingFilter('students')" id="flt-students" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300">O'quvchilar</button>
-                <button onclick="setRatingFilter('teachers')" id="flt-teachers" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300">O'qituvchilar</button>
-            </div>
+        # Namuna viktorina savoli
+        q_cnt = (await (await db.execute("SELECT COUNT(*) FROM quizzes")).fetchone())[0]
+        if q_cnt == 0:
+            await db.execute(
+                "INSERT INTO quizzes (question, options_json, correct_index, reward_points) VALUES (?, ?, ?, ?)",
+                (
+                    "Python dasturlash tilida ro'yxat (list) qanday belgilar ichida yoziladi?",
+                    json.dumps(["{ ... }", "[ ... ]", "( ... )"]),
+                    1,
+                    1,
+                ),
+            )
+        await db.commit()
 
-            <div id="search-results-box" class="hidden biz-card rounded-3xl p-4 border-l-4 border-l-sky-600">
-                <h2 class="text-base font-extrabold mb-3 text-sky-900">🔎 Topilgan profillar</h2>
-                <div id="search-results-list" class="space-y-2.5"></div>
-            </div>
 
-            <!-- O'qituvchilar Reytingi -->
-            <div id="teachers-card" class="biz-card rounded-3xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-lg font-extrabold text-sky-800">👨‍🏫 O'qituvchilar Reytingi</h2>
-                    <span id="teachers-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">0 ta</span>
-                </div>
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                            <th class="py-2.5 pr-1.5 w-8">#</th>
-                            <th class="py-2.5 px-1.5">F.I.Sh</th>
-                            <th class="py-2.5 px-1.5 text-center w-12">Ball</th>
-                            <th class="py-2.5 pl-1.5 text-right">Holat</th>
-                        </tr>
-                    </thead>
-                    <tbody id="teachers-tbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-            </div>
+def calc_score(likes: int, dislikes: int, ref_count: int, bonus_points: int) -> int:
+    return (likes - dislikes) + (ref_count * 2) + bonus_points
 
-            <!-- O'quvchilar Reytingi -->
-            <div id="students-card" class="biz-card rounded-3xl p-4">
-                <div class="flex items-center justify-between mb-3">
-                    <h2 class="text-lg font-extrabold text-emerald-800">🎓 O'quvchilar Reytingi</h2>
-                    <span id="students-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 ta</span>
-                </div>
-                <table class="w-full text-left border-collapse">
-                    <thead>
-                        <tr class="border-b border-slate-200 text-slate-500 text-xs uppercase">
-                            <th class="py-2.5 pr-1.5 w-8">#</th>
-                            <th class="py-2.5 px-1.5">F.I.Sh</th>
-                            <th class="py-2.5 px-1.5 text-center w-12">Ball</th>
-                            <th class="py-2.5 pl-1.5 text-right">Ovoz</th>
-                        </tr>
-                    </thead>
-                    <tbody id="students-tbody" class="divide-y divide-slate-100"></tbody>
-                </table>
-            </div>
-        </section>
 
-        <!-- 4. PROFIL (TO'RTINCHI MENU — ISM, FAMILIYA VA AVATAR O'ZGARTIRISH) -->
-        <section id="tab-profile" class="hidden space-y-4">
-            <div class="biz-card rounded-3xl p-5 space-y-4">
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3.5 min-w-0">
-                        <img id="prof-avatar" src="" alt="" class="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 bg-sky-100 hidden">
-                        <div class="min-w-0">
-                            <h2 class="text-xl font-extrabold text-slate-900">Mening Profilim</h2>
-                            <div id="prof-role-badge" class="text-xs font-extrabold text-sky-700 bg-sky-50 border border-sky-200 inline-block px-2.5 py-0.5 rounded-full mt-1">🎓 O'quvchi</div>
-                        </div>
-                    </div>
-                    <span id="my-score-badge" class="bg-emerald-50 border border-emerald-200 text-emerald-800 font-extrabold px-3.5 py-1.5 rounded-2xl text-sm shrink-0">0 ball</span>
-                </div>
+async def is_subscribed_tg(user_id: int) -> bool:
+    if not user_id:
+        return False
+    try:
+        member = await bot.get_chat_member(chat_id=CHANNEL_ID, user_id=user_id)
+        return member.status in ["member", "administrator", "creator"]
+    except Exception:
+        return False
 
-                <div class="grid grid-cols-3 gap-2.5 text-center">
-                    <div class="bg-emerald-50 p-3 rounded-2xl border border-emerald-200">
-                        <div id="stat-likes" class="text-xl font-extrabold text-emerald-700">0</div>
-                        <div class="text-xs font-semibold text-slate-600 mt-0.5">👍 Layk</div>
-                    </div>
-                    <div class="bg-rose-50 p-3 rounded-2xl border border-rose-200">
-                        <div id="stat-dislikes" class="text-xl font-extrabold text-rose-600">0</div>
-                        <div class="text-xs font-semibold text-slate-600 mt-0.5">👎 Dislayk</div>
-                    </div>
-                    <div class="bg-sky-50 p-3 rounded-2xl border border-sky-200">
-                        <div id="stat-refs" class="text-xl font-extrabold text-sky-700">0</div>
-                        <div class="text-xs font-semibold text-slate-600 mt-0.5">👥 Referal</div>
-                    </div>
-                </div>
 
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Ism</label>
-                    <input id="prof-first-name" type="text" placeholder="Ismingiz" class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900">
-                </div>
+async def get_user_role(user_id: int) -> str:
+    async with aiosqlite.connect(DB_NAME) as db:
+        row = await (await db.execute("SELECT role FROM users WHERE user_id = ?", (user_id,))).fetchone()
+        return row[0] if row else "student"
 
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-1.5">Familiya</label>
-                    <input id="prof-last-name" type="text" placeholder="Familiyangiz" class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900">
-                </div>
 
-                <!-- Avatarni o'zgartirish -->
-                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold text-emerald-900">🖼 Avatarni o'zgartirish</span>
-                        <button type="button" onclick="useTelegramAvatarNow()" class="text-xs font-bold bg-white hover:bg-sky-50 text-sky-800 border border-sky-300 px-2.5 py-1 rounded-lg">
-                            Telegram rasmni olish
-                        </button>
-                    </div>
-                    <input
-                        id="prof-avatar-file"
-                        type="file"
-                        accept="image/*,.gif"
-                        class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700"
-                    >
-                    <input
-                        id="prof-avatar-url"
-                        type="url"
-                        placeholder="Yoki rasm havolasi (https://...)"
-                        class="w-full bg-white border border-slate-300 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-900"
-                    >
-                </div>
+async def can_rate_target(voter_id: int, target_id: int) -> tuple[bool, str]:
+    if voter_id == target_id:
+        return False, "O'zingizga ovoz bera olmaysiz!"
 
-                <button onclick="saveProfile()" class="w-full biz-btn-primary font-extrabold py-3.5 rounded-2xl text-base transition">
-                    💾 Profilni Saqlash
-                </button>
-            </div>
+    voter_role = await get_user_role(voter_id)
+    if voter_id not in ADMIN_IDS and voter_role != "teacher":
+        return False, "Like/Dislike bosish faqat o'qituvchilar uchun!"
 
-            <!-- Referal Havola -->
-            <div class="biz-card rounded-3xl p-5 space-y-3">
-                <h3 class="text-base font-extrabold text-slate-900">🔗 Shaxsiy Referal Havola</h3>
-                <div class="flex gap-2">
-                    <input id="ref-link-input" type="text" readonly class="flex-1 bg-slate-50 border border-slate-300 rounded-2xl px-3.5 py-3 text-sm text-sky-800 font-medium">
-                    <button onclick="copyRefLink()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-3 rounded-2xl text-sm shrink-0">
-                        Nusxa
-                    </button>
-                </div>
-            </div>
-        </section>
-    </div>
+    async with aiosqlite.connect(DB_NAME) as db:
+        t_row = await (await db.execute("SELECT role FROM users WHERE user_id = ?", (target_id,))).fetchone()
+        if not t_row:
+            return False, "Foydalanuvchi topilmadi!"
+        if t_row[0] != "student":
+            return False, "O'qituvchilar faqat o'quvchilarga like/dislike bosa oladi!"
 
-    <!-- Pastki Menyu: 1-Lenta, 2-Ovoz berish, 3-Reyting, 4-Profil -->
-    <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2.5 py-2 z-40 shadow-lg">
-        <div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5">
-            <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center py-2 rounded-2xl nav-active font-bold text-xs transition">
-                <span class="text-lg">📰</span>
-                <span>Lenta</span>
-            </button>
-            <button onclick="switchTab('poll')" id="nav-poll" class="flex flex-col items-center py-2 rounded-2xl text-slate-600 font-bold text-xs transition">
-                <span class="text-lg">📊</span>
-                <span>Ovoz berish</span>
-            </button>
-            <button onclick="switchTab('rating')" id="nav-rating" class="flex flex-col items-center py-2 rounded-2xl text-slate-600 font-bold text-xs transition">
-                <span class="text-lg">🏆</span>
-                <span>Reyting</span>
-            </button>
-            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-2xl text-slate-600 font-bold text-xs transition">
-                <span class="text-lg">👤</span>
-                <span>Profil</span>
-            </button>
-        </div>
-    </nav>
+    return True, ""
 
-    <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
 
-        const API_BASE = "https://edging-debug-cork.ngrok-free.dev";
-        const SKIP_HEADERS = { "ngrok-skip-browser-warning": "true" };
-        const JSON_HEADERS = {
-            "Content-Type": "application/json",
-            "ngrok-skip-browser-warning": "true"
-        };
+async def download_tg_avatar(user_id: int) -> str:
+    try:
+        photos = await bot.get_user_profile_photos(user_id=user_id, limit=1)
+        if photos.total_count > 0 and photos.photos:
+            largest = photos.photos[0][-1]
+            file = await bot.get_file(largest.file_id)
+            ext = os.path.splitext(file.file_path or "")[1] or ".jpg"
+            filename = f"{user_id}_{uuid.uuid4().hex[:8]}{ext}"
+            filepath = os.path.join(AVATAR_DIR, filename)
+            await bot.download_file(file.file_path, destination=filepath)
+            return f"/avatars/{filename}"
+    except Exception:
+        pass
+    return ""
 
-        const tgUser = tg.initDataUnsafe?.user || {};
-        const userId = tgUser.id || 8745030234;
-        const tgFirstName = tgUser.first_name || "";
-        const tgLastName = tgUser.last_name || "";
-        const tgUsername = tgUser.username || "";
 
-        let state = null;
-        let currentTab = "feed";
-        let ratingFilter = "all";
-        let tgUrl = "https://t.me/maktab12navoiy";
-        let igUrl = "https://instagram.com/maktab12navoiy";
+async def save_photo_from_message(message: types.Message, user_id: int) -> str:
+    if not message.photo:
+        return ""
+    largest = message.photo[-1]
+    file = await bot.get_file(largest.file_id)
+    filename = f"{user_id}_{uuid.uuid4().hex[:8]}.jpg"
+    filepath = os.path.join(AVATAR_DIR, filename)
+    await bot.download_file(file.file_path, destination=filepath)
+    return f"/avatars/{filename}"
 
-        function resolveMediaUrl(url) {
-            if (!url) return "";
-            if (url.startsWith("http://") || url.startsWith("https://")) return url;
-            return `${API_BASE}${url}`;
-        }
 
-        function avatarHtml(u, sizeClass = "w-10 h-10") {
-            const src = resolveMediaUrl(u.avatar_url);
-            if (src) {
-                return `<img src="${escapeHtml(src)}" alt="" class="${sizeClass} rounded-xl object-cover border border-slate-200 bg-sky-100 shrink-0">`;
-            }
-            const initial = (u.first_name || u.full_name || "?").trim().charAt(0).toUpperCase();
-            return `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-emerald-600 to-sky-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${escapeHtml(initial)}</div>`;
-        }
+async def ensure_user(user: types.User, ref_by: int | None = None):
+    first_name = (user.first_name or "").strip()
+    last_name = (user.last_name or "").strip()
+    full_name = f"{first_name} {last_name}".strip() or f"Foydalanuvchi {user.id}"
+    username = user.username or ""
 
-        function openTgChannel() {
-            if (tg.openTelegramLink && tgUrl) tg.openTelegramLink(tgUrl);
-            else if (tgUrl) window.open(tgUrl, "_blank");
-        }
+    async with aiosqlite.connect(DB_NAME) as db:
+        cur = await db.execute("SELECT user_id, avatar_url FROM users WHERE user_id = ?", (user.id,))
+        row = await cur.fetchone()
 
-        function openIgPage() {
-            if (tg.openLink && igUrl) tg.openLink(igUrl);
-            else if (igUrl) window.open(igUrl, "_blank");
-            const badge = document.getElementById("ig-badge");
-            badge.innerText = "Ochildi ✓";
-            badge.className = "text-xs font-bold text-emerald-700";
-        }
+        if not row:
+            avatar_url = await download_tg_avatar(user.id)
+            valid_ref = ref_by if (ref_by and ref_by != user.id) else None
+            await db.execute(
+                """
+                INSERT INTO users (user_id, username, first_name, last_name, full_name, class_name, avatar_url, role, profile_completed, ref_by)
+                VALUES (?, ?, ?, ?, ?, '10-D', ?, 'student', 0, ?)
+                """,
+                (user.id, username, first_name, last_name, full_name, avatar_url, valid_ref),
+            )
+            if valid_ref:
+                await db.execute(
+                    "UPDATE users SET ref_count = ref_count + 1 WHERE user_id = ?",
+                    (valid_ref,),
+                )
+            await db.commit()
+        else:
+            current_avatar = row[1] or ""
+            if not current_avatar:
+                current_avatar = await download_tg_avatar(user.id)
+            await db.execute(
+                "UPDATE users SET username = ?, avatar_url = ? WHERE user_id = ?",
+                (username, current_avatar, user.id),
+            )
+            await db.commit()
 
-        function switchTab(tab) {
-            currentTab = tab;
-            ["feed", "poll", "rating", "profile"].forEach(t => {
-                document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-                const btn = document.getElementById(`nav-${t}`);
-                btn.className = t === tab
-                    ? "flex flex-col items-center py-2 rounded-2xl nav-active font-bold text-xs transition"
-                    : "flex flex-col items-center py-2 rounded-2xl text-slate-600 font-bold text-xs transition";
-            });
-        }
 
-        function setRatingFilter(flt) {
-            ratingFilter = flt;
-            ["all", "students", "teachers"].forEach(k => {
-                const b = document.getElementById(`flt-${k}`);
-                b.className = k === flt
-                    ? "py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white"
-                    : "py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300";
-            });
-            document.getElementById("teachers-card").classList.toggle("hidden", flt === "students");
-            document.getElementById("students-card").classList.toggle("hidden", flt === "teachers");
-        }
+async def recalculate_user_score(target_id: int):
+    async with aiosqlite.connect(DB_NAME) as db:
+        likes = (
+            await (
+                await db.execute(
+                    "SELECT COUNT(*) FROM reactions WHERE target_id = ? AND reaction = 'like'",
+                    (target_id,),
+                )
+            ).fetchone()
+        )[0]
+        dislikes = (
+            await (
+                await db.execute(
+                    "SELECT COUNT(*) FROM reactions WHERE target_id = ? AND reaction = 'dislike'",
+                    (target_id,),
+                )
+            ).fetchone()
+        )[0]
+        await db.execute(
+            "UPDATE users SET likes = ?, dislikes = ? WHERE user_id = ?",
+            (likes, dislikes, target_id),
+        )
+        await db.commit()
 
-        async function refreshAll() {
-            document.getElementById("loader").classList.remove("hidden");
-            document.getElementById("lock-screen").classList.add("hidden");
-            document.getElementById("app-shell").classList.add("hidden");
-            document.getElementById("bottom-nav").classList.add("hidden");
 
-            try {
-                const params = new URLSearchParams({
-                    user_id: userId,
-                    first_name: tgFirstName,
-                    last_name: tgLastName,
-                    username: tgUsername
-                });
-                const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`, {
-                    headers: SKIP_HEADERS
-                });
-                const data = await res.json();
+def sub_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="📢 12-Maktab kanaliga a'zo bo'lish", url=CHANNEL_URL)],
+            [InlineKeyboardButton(text="✅ Obunani tekshirish", callback_data="verify_sub")],
+        ]
+    )
 
-                document.getElementById("loader").classList.add("hidden");
 
-                if (data.tg_url) tgUrl = data.tg_url;
-                if (data.ig_url) igUrl = data.ig_url;
+def app_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🏫 12-Maktab Ilovasini Ochish", web_app=WebAppInfo(url=WEBAPP_URL))]
+        ]
+    )
 
-                if (!data.subscribed) {
-                    document.getElementById("lock-screen").classList.remove("hidden");
-                    return;
+
+def use_tg_photo_keyboard() -> InlineKeyboardMarkup:
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [InlineKeyboardButton(text="🖼 Telegramdagi rasmni olish", callback_data="use_tg_photo")]
+        ]
+    )
+
+
+async def start_profile_setup(message_or_cb, user: types.User):
+    setup_states[user.id] = {
+        "step": "first_name",
+        "first_name": "",
+        "last_name": "",
+    }
+    text = (
+        "✅ <b>Obuna tasdiqlandi!</b>\n\n"
+        "Endi <b>12-Maktab</b> profilini sozlaymiz.\n"
+        "1/3 — <b>Ismingizni</b> kiriting:"
+    )
+    if isinstance(message_or_cb, CallbackQuery):
+        await message_or_cb.message.edit_text(text, parse_mode="HTML")
+    else:
+        await message_or_cb.answer(text, parse_mode="HTML")
+
+
+@dp.message(Command("start"))
+async def cmd_start(message: types.Message):
+    ref_id = None
+    parts = message.text.split(maxsplit=1)
+    if len(parts) == 2 and parts[1].startswith("ref_"):
+        try:
+            ref_id = int(parts[1].replace("ref_", ""))
+        except ValueError:
+            ref_id = None
+
+    await ensure_user(message.from_user, ref_by=ref_id)
+
+    if not await is_subscribed_tg(message.from_user.id):
+        await message.answer(
+            "🔒 <b>12-Maktab boti — Obuna majburiy!</b>\n\n"
+            "Tizimdan foydalanish uchun avval rasmiy kanalga a'zo bo'ling.",
+            reply_markup=sub_keyboard(),
+            parse_mode="HTML",
+        )
+        return
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        row = await (
+            await db.execute("SELECT profile_completed, full_name FROM users WHERE user_id = ?", (message.from_user.id,))
+        ).fetchone()
+
+    if not row or not row[0]:
+        await start_profile_setup(message, message.from_user)
+        return
+
+    ref_link = f"https://t.me/{BOT_USERNAME}?start=ref_{message.from_user.id}"
+    await message.answer(
+        f"👋 Xush kelibsiz, <b>{row[1]}</b>!\n"
+        f"🏫 <b>12-Maktab</b> rasmiy platformasi tayyor (+2 ball har bir referal uchun!).\n\n"
+        f"🔗 Referal havolangiz:\n<code>{ref_link}</code>",
+        reply_markup=app_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@dp.callback_query(F.data == "verify_sub")
+async def cb_verify_sub(callback: CallbackQuery):
+    await ensure_user(callback.from_user)
+    if not await is_subscribed_tg(callback.from_user.id):
+        await callback.answer("❌ Hali kanalga a'zo emassiz!", show_alert=True)
+        return
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        row = await (
+            await db.execute("SELECT profile_completed, full_name FROM users WHERE user_id = ?", (callback.from_user.id,))
+        ).fetchone()
+
+    if not row or not row[0]:
+        await start_profile_setup(callback, callback.from_user)
+        return
+
+    await callback.message.edit_text(
+        f"✅ <b>Obuna tasdiqlandi!</b>\nXush kelibsiz, <b>{row[1]}</b>.",
+        reply_markup=app_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@dp.callback_query(F.data == "use_tg_photo")
+async def cb_use_tg_photo(callback: CallbackQuery):
+    st = setup_states.get(callback.from_user.id)
+    if not st or st.get("step") != "photo":
+        await callback.answer()
+        return
+
+    avatar_url = await download_tg_avatar(callback.from_user.id)
+    first_name = st["first_name"]
+    last_name = st["last_name"]
+    full_name = f"{first_name} {last_name}".strip()
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            """
+            UPDATE users
+            SET first_name = ?, last_name = ?, full_name = ?, avatar_url = ?, role = 'student', profile_completed = 1
+            WHERE user_id = ?
+            """,
+            (first_name, last_name, full_name, avatar_url, callback.from_user.id),
+        )
+        await db.commit()
+
+    setup_states.pop(callback.from_user.id, None)
+    await callback.message.edit_text(
+        f"🎉 <b>Profil sozlandi!</b>\n"
+        f"👤 Ism-familiya: <b>{full_name}</b>\n"
+        f"🎓 Holat: <b>O'quvchi</b>",
+        reply_markup=app_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@dp.message(F.photo)
+async def handle_setup_photo(message: types.Message):
+    st = setup_states.get(message.from_user.id)
+    if not st or st.get("step") != "photo":
+        return
+    if not await is_subscribed_tg(message.from_user.id):
+        await message.answer("🔒 Avval kanalga a'zo bo'ling:", reply_markup=sub_keyboard())
+        return
+
+    avatar_url = await save_photo_from_message(message, message.from_user.id)
+    first_name = st["first_name"]
+    last_name = st["last_name"]
+    full_name = f"{first_name} {last_name}".strip()
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            """
+            UPDATE users
+            SET first_name = ?, last_name = ?, full_name = ?, avatar_url = ?, role = 'student', profile_completed = 1
+            WHERE user_id = ?
+            """,
+            (first_name, last_name, full_name, avatar_url, message.from_user.id),
+        )
+        await db.commit()
+
+    setup_states.pop(message.from_user.id, None)
+    await message.answer(
+        f"🎉 <b>Profil sozlandi!</b>\n"
+        f"👤 Ism-familiya: <b>{full_name}</b>\n"
+        f"🎓 Holat: <b>O'quvchi</b>",
+        reply_markup=app_keyboard(),
+        parse_mode="HTML",
+    )
+
+
+@dp.message(F.text & ~F.text.startswith("/"))
+async def handle_setup_text(message: types.Message):
+    st = setup_states.get(message.from_user.id)
+    if not st:
+        return
+    if not await is_subscribed_tg(message.from_user.id):
+        await message.answer("🔒 Avval kanalga a'zo bo'ling:", reply_markup=sub_keyboard())
+        return
+
+    val = message.text.strip()
+    if st["step"] == "first_name":
+        if len(val) < 2:
+            await message.answer("❌ Ism kamida 2 ta harfdan iborat bo'lsin. Qayta kiriting:")
+            return
+        st["first_name"] = val[:50]
+        st["step"] = "last_name"
+        await message.answer("2/3 — Endi <b>Familiyangizni</b> kiriting:", parse_mode="HTML")
+        return
+
+    if st["step"] == "last_name":
+        if len(val) < 2:
+            await message.answer("❌ Familiya kamida 2 ta harfdan iborat bo'lsin. Qayta kiriting:")
+            return
+        st["last_name"] = val[:50]
+        st["step"] = "photo"
+        await message.answer(
+            "3/3 — Profil uchun <b>rasm yuboring</b> yoki Telegramdagi rasmingizni oling:",
+            reply_markup=use_tg_photo_keyboard(),
+            parse_mode="HTML",
+        )
+
+
+@dp.message(Command("role"))
+async def cmd_set_role(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    parts = message.text.split()
+    if len(parts) != 3 or parts[2] not in ("student", "teacher"):
+        await message.answer(
+            "❌ Format: <code>/role USER_ID teacher</code> yoki <code>/role USER_ID student</code>",
+            parse_mode="HTML",
+        )
+        return
+    try:
+        target_id = int(parts[1])
+    except ValueError:
+        await message.answer("❌ USER_ID raqam bo'lishi kerak!")
+        return
+
+    new_role = parts[2]
+    async with aiosqlite.connect(DB_NAME) as db:
+        cur = await db.execute("UPDATE users SET role = ? WHERE user_id = ?", (new_role, target_id))
+        await db.commit()
+        if cur.rowcount == 0:
+            await message.answer("❌ Bunday foydalanuvchi topilmadi.")
+            return
+
+    role_uz = "👨‍🏫 O'qituvchi" if new_role == "teacher" else "🎓 O'quvchi"
+    await message.answer(f"✅ <code>{target_id}</code> roli <b>{role_uz}</b> qilib o'zgartirildi.", parse_mode="HTML")
+
+
+@dp.message(Command("schedule"))
+async def cmd_schedule(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    raw = message.text.replace("/schedule", "", 1).strip()
+    parts = [p.strip() for p in raw.split("|") if p.strip()]
+    if len(parts) < 2:
+        await message.answer(
+            "❌ Format: <code>/schedule 10-D | 1-dars: Matematika | 2-dars: Fizika</code>",
+            parse_mode="HTML",
+        )
+        return
+    cls_name = parts[0].upper()[:15]
+    lessons = parts[1:]
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            """
+            INSERT INTO schedules (class_name, lessons_json, updated_at)
+            VALUES (?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(class_name) DO UPDATE SET lessons_json = excluded.lessons_json, updated_at = CURRENT_TIMESTAMP
+            """,
+            (cls_name, json.dumps(lessons)),
+        )
+        await db.commit()
+    await message.answer(f"✅ <b>{cls_name}</b> sinf dars jadvali yangilandi!", parse_mode="HTML")
+
+
+@dp.message(Command("quiz"))
+async def cmd_quiz(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    raw = message.text.replace("/quiz", "", 1).strip()
+    parts = [p.strip() for p in raw.split("|") if p.strip()]
+    if len(parts) < 4:
+        await message.answer(
+            "❌ Format: <code>/quiz Savol? | Variant 1 | Variant 2 | Variant 3 | Togri_variant_raqami(1..3)</code>",
+            parse_mode="HTML",
+        )
+        return
+    try:
+        correct_num = int(parts[-1])
+        options = parts[1:-1]
+        if not (1 <= correct_num <= len(options)):
+            raise ValueError()
+    except ValueError:
+        await message.answer("❌ Oxirgi qiymat 1 dan variantlar sonigacha bo'lgan raqam bo'lsin!")
+        return
+
+    question = parts[0]
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            "INSERT INTO quizzes (question, options_json, correct_index, reward_points) VALUES (?, ?, ?, 1)",
+            (question, json.dumps(options), correct_num - 1),
+        )
+        await db.commit()
+    await message.answer("✅ <b>Yangi viktorina savoli qo'shildi (+1 ball)!</b>", parse_mode="HTML")
+
+
+@dp.message(Command("new"))
+async def cmd_new_poll(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    raw = message.text.replace("/new", "", 1).strip()
+    parts = [p.strip() for p in raw.split("|") if p.strip()]
+    if len(parts) < 3:
+        await message.answer(
+            "❌ Format: <code>/new Savol matni? | Variant 1 | Variant 2 | Variant 3</code>",
+            parse_mode="HTML",
+        )
+        return
+
+    question, options = parts[0], parts[1:]
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            "INSERT INTO polls (question, options, is_active) VALUES (?, ?, 1)",
+            (question, json.dumps(options)),
+        )
+        await db.commit()
+
+    await message.answer(f"✅ <b>Yangi so'rovnoma qo'shildi!</b>\n\n📌 {question}", parse_mode="HTML")
+
+
+@dp.message(Command("news"))
+async def cmd_add_news(message: types.Message):
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    raw = message.text.replace("/news", "", 1).strip()
+    parts = [p.strip() for p in raw.split("|")]
+    title = parts[0] if len(parts) >= 1 and parts[0] else "12-Maktab yangiligi"
+    body = parts[1] if len(parts) >= 2 else ""
+    media_url = parts[2] if len(parts) >= 3 else ""
+    media_type = ""
+    if media_url:
+        media_type = "gif" if ".gif" in media_url.lower() else "image"
+
+    if not body and not media_url:
+        await message.answer(
+            "❌ Format: <code>/news Sarlavha | Matn | Rasm_yoki_GIF_havolasi(ixtiyoriy)</code>",
+            parse_mode="HTML",
+        )
+        return
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            "INSERT INTO news (author_id, title, body, media_url, media_type) VALUES (?, ?, ?, ?, ?)",
+            (message.from_user.id, title, body, media_url, media_type),
+        )
+        await db.commit()
+
+    await message.answer("✅ <b>Yangilik lentaga joylandi!</b>", parse_mode="HTML")
+
+
+async def require_sub_response(user_id: int):
+    if not await is_subscribed_tg(user_id):
+        return web.json_response(
+            {
+                "ok": False,
+                "subscribed": False,
+                "error": "12-Maktab kanaliga a'zo bo'lmagansiz yoki obunani bekor qilgansiz!",
+                "tg_url": CHANNEL_URL,
+                "ig_url": INSTAGRAM_URL,
+            },
+            status=403,
+        )
+    return None
+
+
+async def api_bootstrap(request: web.Request):
+    user_id = int(request.query.get("user_id", 0))
+    first_name = request.query.get("first_name", "").strip()
+    last_name = request.query.get("last_name", "").strip()
+    username = request.query.get("username", "").strip()
+    search_q = request.query.get("search", "").strip().lower()
+
+    if not user_id:
+        return web.json_response({"ok": False, "error": "user_id topilmadi"}, status=400)
+
+    subscribed = await is_subscribed_tg(user_id)
+    avatar_url = await download_tg_avatar(user_id) if subscribed else ""
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        cur = await db.execute("SELECT user_id, avatar_url FROM users WHERE user_id = ?", (user_id,))
+        row = await cur.fetchone()
+        full_name = f"{first_name} {last_name}".strip() or f"Foydalanuvchi {user_id}"
+
+        if not row:
+            await db.execute(
+                """
+                INSERT INTO users (user_id, username, first_name, last_name, full_name, class_name, avatar_url, role, profile_completed)
+                VALUES (?, ?, ?, ?, ?, '10-D', ?, 'student', 1)
+                """,
+                (user_id, username, first_name, last_name, full_name, avatar_url),
+            )
+            await db.commit()
+        else:
+            final_avatar = row[1] or avatar_url
+            await db.execute(
+                "UPDATE users SET username = ?, avatar_url = ? WHERE user_id = ?",
+                (username, final_avatar, user_id),
+            )
+            await db.commit()
+
+        if not subscribed:
+            return web.json_response(
+                {
+                    "ok": True,
+                    "subscribed": False,
+                    "tg_url": CHANNEL_URL,
+                    "ig_url": INSTAGRAM_URL,
                 }
+            )
 
-                state = data;
-                document.getElementById("app-shell").classList.remove("hidden");
-                document.getElementById("bottom-nav").classList.remove("hidden");
+        u_row = await (
+            await db.execute(
+                """
+                SELECT user_id, username, first_name, last_name, full_name, class_name, avatar_url,
+                       role, ref_count, bonus_points, likes, dislikes
+                FROM users WHERE user_id = ?
+                """,
+                (user_id,),
+            )
+        ).fetchone()
 
-                document.getElementById("kpi-students").innerText = data.stats?.students_count ?? 0;
-                document.getElementById("kpi-teachers").innerText = data.stats?.teachers_count ?? 0;
-                document.getElementById("kpi-polls").innerText = data.stats?.polls_count ?? 0;
+        is_admin = u_row[0] in ADMIN_IDS
+        can_rate = is_admin or (u_row[7] == "teacher")
+        my_score = calc_score(u_row[10], u_row[11], u_row[8], u_row[9])
 
-                populateProfile(data.me);
-                renderNews(data.news || [], Boolean(data.me?.is_admin));
-                renderPolls(data.polls || []);
-                renderSections();
-                setRatingFilter(ratingFilter);
-                switchTab(currentTab);
-            } catch (err) {
-                document.getElementById("loader").innerHTML =
-                    `<p class="text-rose-600 font-extrabold text-base">Server bilan bog'lanishda xatolik!</p>`;
-            }
+        me = {
+            "user_id": u_row[0],
+            "username": u_row[1] or "",
+            "first_name": u_row[2] or "",
+            "last_name": u_row[3] or "",
+            "full_name": u_row[4],
+            "class_name": u_row[5] or "10-D",
+            "avatar_url": u_row[6] or "",
+            "role": u_row[7],
+            "is_admin": is_admin,
+            "can_rate": can_rate,
+            "ref_count": u_row[8],
+            "bonus_points": u_row[9],
+            "likes": u_row[10],
+            "dislikes": u_row[11],
+            "score": my_score,
+            "badge": get_badge(u_row[8]),
+            "ref_link": f"https://t.me/{BOT_USERNAME}?start=ref_{u_row[0]}",
         }
 
-        function populateProfile(me) {
-            const roleLabel = me.role === "teacher" ? "👨‍🏫 O'qituvchi" : "🎓 O'quvchi";
-            document.getElementById("header-user").innerText = `${me.full_name} • ${roleLabel}`;
-            document.getElementById("prof-role-badge").innerText = roleLabel;
-            document.getElementById("my-score-badge").innerText = `${me.score} ball`;
-            document.getElementById("stat-likes").innerText = me.likes;
-            document.getElementById("stat-dislikes").innerText = me.dislikes;
-            document.getElementById("stat-refs").innerText = me.ref_count;
+        my_reactions = {
+            r_row[0]: r_row[1]
+            for r_row in await (
+                await db.execute("SELECT target_id, reaction FROM reactions WHERE voter_id = ?", (user_id,))
+            ).fetchall()
+        }
 
-            const avatarSrc = resolveMediaUrl(me.avatar_url);
-            ["header-avatar", "prof-avatar"].forEach(id => {
-                const img = document.getElementById(id);
-                if (avatarSrc) {
-                    img.src = avatarSrc;
-                    img.classList.remove("hidden");
-                } else {
-                    img.classList.add("hidden");
+        all_users_rows = await (
+            await db.execute(
+                """
+                SELECT user_id, username, first_name, last_name, full_name, class_name, avatar_url,
+                       role, ref_count, bonus_points, likes, dislikes
+                FROM users
+                """
+            )
+        ).fetchall()
+
+        class_totals: dict[str, dict] = {}
+        enriched_users = []
+        for r in all_users_rows:
+            sc = calc_score(r[10], r[11], r[8], r[9])
+            cls_n = (r[5] or "10-D").upper()
+            if cls_n not in class_totals:
+                class_totals[cls_n] = {"class_name": cls_n, "score": 0, "members": 0}
+            class_totals[cls_n]["score"] += sc
+            class_totals[cls_n]["members"] += 1
+
+            enriched_users.append(
+                {
+                    "user_id": r[0],
+                    "username": r[1] or "",
+                    "first_name": r[2] or "",
+                    "last_name": r[3] or "",
+                    "full_name": r[4],
+                    "class_name": cls_n,
+                    "avatar_url": r[6] or "",
+                    "role": r[7],
+                    "ref_count": r[8],
+                    "bonus_points": r[9],
+                    "likes": r[10],
+                    "dislikes": r[11],
+                    "score": sc,
+                    "badge": get_badge(r[8]),
+                    "my_reaction": my_reactions.get(r[0]),
                 }
-            });
+            )
 
-            document.getElementById("prof-first-name").value = me.first_name || "";
-            document.getElementById("prof-last-name").value = me.last_name || "";
-            document.getElementById("prof-avatar-url").value = (me.avatar_url || "").startsWith("http") ? me.avatar_url : "";
-            document.getElementById("ref-link-input").value = me.ref_link;
+        enriched_users.sort(key=lambda x: (-x["score"], -x["likes"], x["full_name"]))
 
-            const permBanner = document.getElementById("rating-perm-banner");
-            if (me.can_rate) {
-                permBanner.innerText = "✅ Sizda O'qituvchi/Admin huquqi bor — o'quvchilarga like va dislayk bosa olasiz.";
-                permBanner.className = "biz-card rounded-2xl p-3.5 bg-emerald-50 border-emerald-200 text-xs font-bold text-emerald-900";
-            } else {
-                permBanner.innerText = "ℹ️ O'quvchi profillari faqat ko'rish uchun; like va dislayk faqat o'qituvchilar tomonidan o'quvchilarga qo'yiladi.";
-                permBanner.className = "biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-xs font-semibold text-sky-900";
+        def build_role_list(role_name: str):
+            filtered = [u for u in enriched_users if u["role"] == role_name]
+            out = []
+            for idx, item in enumerate(filtered, start=1):
+                entry = {**item, "rank": idx}
+                if not search_q or (
+                    search_q in entry["full_name"].lower()
+                    or search_q in entry["username"].lower()
+                    or search_q in entry["class_name"].lower()
+                    or search_q == str(entry["user_id"])
+                ):
+                    out.append(entry)
+            return out
+
+        teachers = build_role_list("teacher")
+        students = build_role_list("student")
+
+        # Foydalanuvchining o'z reyting o'rni
+        role_pool = teachers if me["role"] == "teacher" else students
+        my_rank = next((u["rank"] for u in role_pool if u["user_id"] == user_id), len(role_pool) + 1)
+        me["rank"] = my_rank
+
+        # Sinf reytingi
+        class_leaderboard = sorted(
+            class_totals.values(),
+            key=lambda c: (-c["score"], -c["members"], c["class_name"]),
+        )
+        for idx, c_item in enumerate(class_leaderboard, start=1):
+            c_item["rank"] = idx
+
+        # Dars jadvallari
+        sched_rows = await (await db.execute("SELECT class_name, lessons_json FROM schedules")).fetchall()
+        schedules_map = {sr[0].upper(): json.loads(sr[1]) for sr in sched_rows}
+        if me["class_name"] not in schedules_map:
+            schedules_map[me["class_name"]] = [
+                "1. Sinf soati / Matematika",
+                "2. Ona tili va adabiyot",
+                "3. Ingliz tili",
+                "4. Informatika",
+                "5. Tarix",
+            ]
+
+        # E'tirof / Rahmat doskasi
+        kudos_rows = await (
+            await db.execute(
+                """
+                SELECT k.id, k.to_name, k.message, k.is_approved, k.created_at, u.full_name
+                FROM kudos k
+                LEFT JOIN users u ON k.from_user_id = u.user_id
+                ORDER BY k.id DESC LIMIT 40
+                """
+            )
+        ).fetchall()
+        kudos_list = []
+        for kr in kudos_rows:
+            if kr[3] == 1 or is_admin:
+                kudos_list.append(
+                    {
+                        "id": kr[0],
+                        "to_name": kr[1],
+                        "message": kr[2],
+                        "is_approved": bool(kr[3]),
+                        "created_at": kr[4],
+                        "from_name": kr[5] or "O'quvchi",
+                    }
+                )
+
+        # Viktorinalar
+        quiz_rows = await (
+            await db.execute("SELECT id, question, options_json, correct_index, reward_points FROM quizzes ORDER BY id DESC")
+        ).fetchall()
+        quizzes_list = []
+        for qr in quiz_rows:
+            q_id, q_text, opts_j, corr_i, rew = qr
+            att = await (
+                await db.execute(
+                    "SELECT chosen_index, is_correct FROM quiz_attempts WHERE user_id = ? AND quiz_id = ?",
+                    (user_id, q_id),
+                )
+            ).fetchone()
+            quizzes_list.append(
+                {
+                    "quiz_id": q_id,
+                    "question": q_text,
+                    "options": json.loads(opts_j),
+                    "reward_points": rew,
+                    "answered": att is not None,
+                    "chosen_index": att[0] if att else None,
+                    "is_correct": bool(att[1]) if att else None,
+                    "correct_index": corr_i if att else None,
+                }
+            )
+
+        # Yangiliklar
+        news_rows = await (
+            await db.execute(
+                """
+                SELECT n.id, n.title, n.body, n.media_url, n.media_type, n.created_at, u.full_name
+                FROM news n
+                LEFT JOIN users u ON n.author_id = u.user_id
+                ORDER BY n.id DESC LIMIT 50
+                """
+            )
+        ).fetchall()
+        news_list = [
+            {
+                "id": nr[0],
+                "title": nr[1],
+                "body": nr[2],
+                "media_url": nr[3] or "",
+                "media_type": nr[4] or "",
+                "created_at": nr[5],
+                "author_name": nr[6] or "Admin",
             }
+            for nr in news_rows
+        ]
+
+        # So'rovnomalar
+        poll_rows = await (
+            await db.execute("SELECT id, question, options, is_active, created_at FROM polls ORDER BY id DESC")
+        ).fetchall()
+        polls_list = []
+        for p_row in poll_rows:
+            poll_id, question, options_json, is_active, created_at = p_row
+            options = json.loads(options_json)
+            counts = []
+            total_votes = 0
+            for idx in range(len(options)):
+                c_val = (
+                    await (
+                        await db.execute(
+                            "SELECT COUNT(*) FROM votes WHERE poll_id = ? AND option_index = ?",
+                            (poll_id, idx),
+                        )
+                    ).fetchone()
+                )[0]
+                counts.append(c_val)
+                total_votes += c_val
+
+            v_row = await (
+                await db.execute(
+                    "SELECT option_index FROM votes WHERE poll_id = ? AND user_id = ?",
+                    (poll_id, user_id),
+                )
+            ).fetchone()
+            polls_list.append(
+                {
+                    "poll_id": poll_id,
+                    "question": question,
+                    "options": options,
+                    "counts": counts,
+                    "total_votes": total_votes,
+                    "is_active": bool(is_active),
+                    "created_at": created_at,
+                    "user_voted": v_row[0] if v_row is not None else None,
+                }
+            )
+
+    return web.json_response(
+        {
+            "ok": True,
+            "subscribed": True,
+            "tg_url": CHANNEL_URL,
+            "ig_url": INSTAGRAM_URL,
+            "stats": {
+                "teachers_count": len(teachers),
+                "students_count": len(students),
+                "polls_count": len(polls_list),
+            },
+            "me": me,
+            "teachers": teachers,
+            "students": students,
+            "directory": enriched_users,
+            "class_leaderboard": class_leaderboard,
+            "schedules": schedules_map,
+            "bells": DEFAULT_BELLS,
+            "kudos": kudos_list,
+            "quizzes": quizzes_list,
+            "news": news_list,
+            "polls": polls_list,
         }
+    )
 
-        function adminRoleSelectHtml(u) {
-            if (!state?.me?.is_admin) return "";
-            return `
-                <select onchange="adminChangeUserRole(${u.user_id}, this.value)"
-                    class="bg-white border border-sky-300 rounded-lg px-2 py-1 text-xs font-bold text-sky-900 mt-1">
-                    <option value="student" ${u.role === "student" ? "selected" : ""}>🎓 O'quvchi</option>
-                    <option value="teacher" ${u.role === "teacher" ? "selected" : ""}>👨‍🏫 O'qituvchi</option>
-                </select>
-            `;
-        }
 
-        function createReactionButtons(item) {
-            const canRate = Boolean(state?.me?.can_rate);
-            if (!canRate || item.role !== "student" || item.user_id === userId) {
-                return `
-                    <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-600">
-                        <span>👍 ${item.likes}</span>
-                        <span>👎 ${item.dislikes}</span>
-                    </div>
-                `;
-            }
-            const likeActive = item.my_reaction === "like"
-                ? "bg-emerald-600 text-white"
-                : "bg-emerald-50 text-emerald-800 border border-emerald-200";
-            const dislikeActive = item.my_reaction === "dislike"
-                ? "bg-rose-600 text-white"
-                : "bg-rose-50 text-rose-700 border border-rose-200";
+async def api_update_profile(request: web.Request):
+    content_type = request.content_type or ""
+    avatar_url_input = ""
+    use_tg_avatar = False
+    class_name = "10-D"
 
-            return `
-                <div class="inline-flex gap-1.5">
-                    <button onclick="sendReaction(${item.user_id}, 'like')" class="${likeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold active:scale-95 transition">
-                        👍 ${item.likes}
-                    </button>
-                    <button onclick="sendReaction(${item.user_id}, 'dislike')" class="${dislikeActive} px-2.5 py-1.5 rounded-xl text-sm font-extrabold active:scale-95 transition">
-                        👎 ${item.dislikes}
-                    </button>
-                </div>
-            `;
-        }
+    if "multipart/form-data" in content_type:
+        reader = await request.multipart()
+        user_id = 0
+        first_name = ""
+        last_name = ""
+        uploaded_file_url = ""
 
-        function renderTableRows(tbodyId, items) {
-            const tbody = document.getElementById(tbodyId);
-            if (!items || items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 text-sm">Hozircha ma'lumot yo'q</td></tr>`;
-                return;
-            }
-            tbody.innerHTML = items.map(u => {
-                const medal = u.rank === 1 ? "🥇" : u.rank === 2 ? "🥈" : u.rank === 3 ? "🥉" : u.rank;
-                const subInfo = u.username ? `@${u.username}` : `ID: ${u.user_id}`;
-                return `
-                    <tr class="hover:bg-sky-50/50 transition">
-                        <td class="py-3 pr-1.5 font-extrabold text-base text-slate-700">${medal}</td>
-                        <td class="py-3 px-1.5">
-                            <div class="flex items-center gap-2.5">
-                                ${avatarHtml(u, "w-10 h-10")}
-                                <div class="min-w-0">
-                                    <div class="font-bold text-base text-slate-900 truncate">${escapeHtml(u.full_name)}</div>
-                                    <div class="text-xs text-slate-500 truncate">${escapeHtml(subInfo)}</div>
-                                    ${adminRoleSelectHtml(u)}
-                                </div>
-                            </div>
-                        </td>
-                        <td class="py-3 px-1.5 text-center font-extrabold text-base ${u.score >= 0 ? "text-sky-700" : "text-rose-600"}">
-                            ${u.score}
-                        </td>
-                        <td class="py-3 pl-1.5 text-right whitespace-nowrap">
-                            ${createReactionButtons(u)}
-                        </td>
-                    </tr>
-                `;
-            }).join("");
-        }
+        while True:
+            part = await reader.next()
+            if part is None:
+                break
+            if part.name == "user_id":
+                user_id = int((await part.text()).strip() or 0)
+            elif part.name == "first_name":
+                first_name = (await part.text()).strip()[:50]
+            elif part.name == "last_name":
+                last_name = (await part.text()).strip()[:50]
+            elif part.name == "class_name":
+                class_name = ((await part.text()).strip() or "10-D").upper()[:15]
+            elif part.name == "avatar_url":
+                avatar_url_input = (await part.text()).strip()[:300]
+            elif part.name == "use_tg_avatar":
+                use_tg_avatar = (await part.text()).strip().lower() == "true"
+            elif part.name == "avatar_file" and part.filename:
+                ext = os.path.splitext(part.filename)[1].lower()
+                if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+                    ext = ".jpg"
+                fname = f"{user_id}_{uuid.uuid4().hex[:8]}{ext}"
+                fpath = os.path.join(AVATAR_DIR, fname)
+                with open(fpath, "wb") as f:
+                    while True:
+                        chunk = await part.read_chunk()
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                uploaded_file_url = f"/avatars/{fname}"
+    else:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0))
+        first_name = str(data.get("first_name", "")).strip()[:50]
+        last_name = str(data.get("last_name", "")).strip()[:50]
+        class_name = (str(data.get("class_name", "10-D")).strip() or "10-D").upper()[:15]
+        avatar_url_input = str(data.get("avatar_url", "")).strip()[:300]
+        use_tg_avatar = bool(data.get("use_tg_avatar", False))
+        uploaded_file_url = ""
 
-        function renderSections() {
-            if (!state) return;
-            const q = document.getElementById("search-input").value.trim();
+    blocked = await require_sub_response(user_id)
+    if blocked:
+        return blocked
 
-            document.getElementById("teachers-count").innerText = `${state.teachers.length} ta`;
-            document.getElementById("students-count").innerText = `${state.students.length} ta`;
+    full_name = f"{first_name} {last_name}".strip() or f"Foydalanuvchi {user_id}"
 
-            renderTableRows("teachers-tbody", state.teachers);
-            renderTableRows("students-tbody", state.students);
+    new_avatar = ""
+    if uploaded_file_url:
+        new_avatar = uploaded_file_url
+    elif use_tg_avatar:
+        new_avatar = await download_tg_avatar(user_id)
+    elif avatar_url_input:
+        new_avatar = avatar_url_input
 
-            const searchBox = document.getElementById("search-results-box");
-            const searchList = document.getElementById("search-results-list");
-            if (q) {
-                const ql = q.toLowerCase();
-                const matches = (state.directory || []).filter(u =>
-                    u.full_name.toLowerCase().includes(ql) ||
-                    u.username.toLowerCase().includes(ql) ||
-                    String(u.user_id) === ql
-                );
-                searchBox.classList.remove("hidden");
-                searchList.innerHTML = matches.length
-                    ? matches.map(u => `
-                        <div class="flex items-center justify-between gap-2 bg-slate-50 p-3 rounded-2xl border border-slate-200">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                ${avatarHtml(u, "w-10 h-10")}
-                                <div class="min-w-0">
-                                    <div class="font-bold text-base text-slate-900 truncate">${escapeHtml(u.full_name)}</div>
-                                    <div class="text-xs text-slate-500 truncate">${u.role === "teacher" ? "👨‍🏫 O'qituvchi" : "🎓 O'quvchi"} • Ball: <b>${u.score}</b></div>
-                                    ${adminRoleSelectHtml(u)}
-                                </div>
-                            </div>
-                            ${createReactionButtons(u)}
-                        </div>
-                    `).join("")
-                    : `<p class="text-slate-500 text-sm">Profil topilmadi.</p>`;
-            } else {
-                searchBox.classList.add("hidden");
-            }
-        }
+    async with aiosqlite.connect(DB_NAME) as db:
+        if new_avatar:
+            await db.execute(
+                """
+                UPDATE users
+                SET first_name = ?, last_name = ?, full_name = ?, class_name = ?, avatar_url = ?, profile_completed = 1
+                WHERE user_id = ?
+                """,
+                (first_name, last_name, full_name, class_name, new_avatar, user_id),
+            )
+        else:
+            await db.execute(
+                """
+                UPDATE users
+                SET first_name = ?, last_name = ?, full_name = ?, class_name = ?, profile_completed = 1
+                WHERE user_id = ?
+                """,
+                (first_name, last_name, full_name, class_name, user_id),
+            )
+        await db.commit()
 
-        function renderNews(newsList, isAdmin) {
-            document.getElementById("admin-news-box").classList.toggle("hidden", !isAdmin);
-            const box = document.getElementById("feed-list");
-            if (!newsList.length) {
-                box.innerHTML = `<p class="text-slate-500 text-sm py-5 text-center">Hozircha yangiliklar yo'q.</p>`;
-                return;
-            }
-            box.innerHTML = newsList.map(n => {
-                const mediaSrc = resolveMediaUrl(n.media_url);
-                const mediaTag = mediaSrc
-                    ? `<img src="${escapeHtml(mediaSrc)}" alt="${escapeHtml(n.title)}" class="w-full max-h-72 object-cover rounded-2xl border border-slate-200 bg-slate-100 mt-2">`
-                    : "";
-                const badgeText = n.media_type === "gif" ? "GIF • 12-MAKTAB" : "12-MAKTAB";
-                return `
-                    <article class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(n.title)}</h3>
-                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">${badgeText}</span>
-                        </div>
-                        ${n.body ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>` : ""}
-                        ${mediaTag}
-                        <div class="text-xs text-slate-400 pt-1">${escapeHtml(n.author_name)} • ${escapeHtml(n.created_at || "")}</div>
-                    </article>
-                `;
-            }).join("");
-        }
+    return web.json_response({"ok": True})
 
-        function renderPolls(polls) {
-            const box = document.getElementById("poll-content");
-            if (!polls.length) {
-                box.innerHTML = `<div class="biz-card rounded-3xl text-center py-8 px-4 text-slate-600 font-bold text-base">Hozircha ovoz berish so'rovnomalari yo'q 📭</div>`;
-                return;
-            }
 
-            box.innerHTML = polls.map(poll => {
-                const hasVoted = poll.user_voted !== null;
-                const optsHtml = poll.options.map((opt, idx) => {
-                    const cnt = poll.counts[idx];
-                    const pct = poll.total_votes > 0 ? Math.round((cnt / poll.total_votes) * 100) : 0;
-                    const selected = poll.user_voted === idx;
-                    return `
-                        <button ${hasVoted ? "disabled" : ""} onclick="sendVote(${poll.poll_id}, ${idx})"
-                            class="relative w-full text-left p-3.5 rounded-2xl border overflow-hidden transition ${
-                                selected ? "border-emerald-500 bg-emerald-50" : "border-slate-200 bg-slate-50 hover:bg-sky-50"
-                            }">
-                            ${hasVoted ? `<div class="absolute inset-y-0 left-0 bg-sky-200/50" style="width:${pct}%"></div>` : ""}
-                            <div class="relative z-10 flex justify-between items-center gap-2">
-                                <span class="font-bold text-base text-slate-900">${escapeHtml(opt)} ${selected ? "✅" : ""}</span>
-                                ${hasVoted ? `<span class="font-extrabold text-sky-800 text-sm shrink-0">${pct}% (${cnt})</span>` : ""}
-                            </div>
-                        </button>
-                    `;
-                }).join("");
+async def api_kudos_create(request: web.Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    to_name = str(data.get("to_name", "")).strip()[:80]
+    message = str(data.get("message", "")).strip()[:400]
 
-                return `
-                    <div class="biz-card rounded-3xl p-5 space-y-3.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold uppercase bg-sky-100 text-sky-800 px-3 py-1 rounded-full">Ovoz berish #${poll.poll_id}</span>
-                            <span class="text-xs text-slate-500 font-bold">${poll.total_votes} ta ovoz</span>
-                        </div>
-                        <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(poll.question)}</h3>
-                        <div class="space-y-2.5">${optsHtml}</div>
-                    </div>
-                `;
-            }).join("");
-        }
+    blocked = await require_sub_response(user_id)
+    if blocked:
+        return blocked
 
-        async function saveProfile(forceTgAvatar = false) {
-            const first_name = document.getElementById("prof-first-name").value.trim();
-            const last_name = document.getElementById("prof-last-name").value.trim();
-            const avatar_url = document.getElementById("prof-avatar-url").value.trim();
-            const fileInput = document.getElementById("prof-avatar-file");
+    if not to_name or not message:
+        return web.json_response({"ok": False, "error": "Kimga va minnatdorchilik matnini kiriting!"}, status=400)
 
-            if (!first_name || !last_name) {
-                return tg.showAlert("Ism va familiyani kiriting!");
-            }
+    is_approved = 1 if user_id in ADMIN_IDS else 0
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            "INSERT INTO kudos (from_user_id, to_name, message, is_approved) VALUES (?, ?, ?, ?)",
+            (user_id, to_name, message, is_approved),
+        )
+        await db.commit()
 
-            const form = new FormData();
-            form.append("user_id", String(userId));
-            form.append("first_name", first_name);
-            form.append("last_name", last_name);
-            form.append("avatar_url", avatar_url);
-            form.append("use_tg_avatar", forceTgAvatar ? "true" : "false");
+    return web.json_response({"ok": True, "approved": bool(is_approved)})
 
-            if (fileInput.files && fileInput.files[0]) {
-                form.append("avatar_file", fileInput.files[0]);
-            }
 
-            const res = await fetch(`${API_BASE}/api/profile`, {
-                method: "POST",
-                headers: SKIP_HEADERS,
-                body: form
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                if (data.subscribed === false) return refreshAll();
-                return tg.showAlert(data.error || "Xatolik yuz berdi");
-            }
-            fileInput.value = "";
-            tg.HapticFeedback?.notificationOccurred("success");
-            tg.showAlert("Profil saqlandi!");
-            refreshAll();
-        }
+async def api_kudos_approve(request: web.Request):
+    data = await request.json()
+    admin_id = int(data.get("admin_id", 0))
+    kudos_id = int(data.get("kudos_id", 0))
 
-        function useTelegramAvatarNow() {
-            saveProfile(true);
-        }
+    if admin_id not in ADMIN_IDS:
+        return web.json_response({"ok": False, "error": "Faqat admin tasdiqlay oladi!"}, status=403)
 
-        async function adminChangeUserRole(targetId, role) {
-            const res = await fetch(`${API_BASE}/api/set-role`, {
-                method: "POST",
-                headers: JSON_HEADERS,
-                body: JSON.stringify({ admin_id: userId, target_id: targetId, role })
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                if (data.subscribed === false) return refreshAll();
-                return tg.showAlert(data.error || "Xatolik");
-            }
-            tg.HapticFeedback?.notificationOccurred("success");
-            refreshAll();
-        }
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute("UPDATE kudos SET is_approved = 1 WHERE id = ?", (kudos_id,))
+        await db.commit()
 
-        async function publishNews() {
-            const title = document.getElementById("news-title").value.trim();
-            const body = document.getElementById("news-body").value.trim();
-            const media_url = document.getElementById("news-media-url").value.trim();
-            const fileInput = document.getElementById("news-media-file");
+    return web.json_response({"ok": True})
 
-            if (!body && !media_url && (!fileInput.files || !fileInput.files[0])) {
-                return tg.showAlert("Yangilik matni yoki rasm/GIF kiriting!");
-            }
 
-            const form = new FormData();
-            form.append("user_id", String(userId));
-            form.append("title", title);
-            form.append("body", body);
-            form.append("media_url", media_url);
+async def api_quiz_answer(request: web.Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    quiz_id = int(data.get("quiz_id", 0))
+    option_index = int(data.get("option_index", -1))
 
-            if (fileInput.files && fileInput.files[0]) {
-                form.append("media_file", fileInput.files[0]);
-            }
+    blocked = await require_sub_response(user_id)
+    if blocked:
+        return blocked
 
-            const res = await fetch(`${API_BASE}/api/news`, {
-                method: "POST",
-                headers: SKIP_HEADERS,
-                body: form
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                if (data.subscribed === false) return refreshAll();
-                return tg.showAlert(data.error || "Xatolik");
-            }
+    async with aiosqlite.connect(DB_NAME) as db:
+        q_row = await (
+            await db.execute("SELECT correct_index, reward_points FROM quizzes WHERE id = ?", (quiz_id,))
+        ).fetchone()
+        if not q_row:
+            return web.json_response({"ok": False, "error": "Viktorina topilmadi"}, status=404)
 
-            document.getElementById("news-title").value = "";
-            document.getElementById("news-body").value = "";
-            document.getElementById("news-media-url").value = "";
-            fileInput.value = "";
-            tg.HapticFeedback?.notificationOccurred("success");
-            tg.showAlert("Yangilik lentaga joylandi!");
-            refreshAll();
-        }
+        exists = await (
+            await db.execute("SELECT 1 FROM quiz_attempts WHERE user_id = ? AND quiz_id = ?", (user_id, quiz_id))
+        ).fetchone()
+        if exists:
+            return web.json_response({"ok": False, "error": "Bu savolga javob bergansiz!"}, status=400)
 
-        async function sendReaction(targetId, reaction) {
-            tg.HapticFeedback?.impactOccurred("light");
-            const res = await fetch(`${API_BASE}/api/react`, {
-                method: "POST",
-                headers: JSON_HEADERS,
-                body: JSON.stringify({ voter_id: userId, target_id: targetId, reaction })
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                if (data.subscribed === false) return refreshAll();
-                return tg.showAlert(data.error || "Xatolik");
-            }
-            refreshAll();
-        }
+        is_correct = 1 if option_index == q_row[0] else 0
+        reward = q_row[1] if is_correct else 0
 
-        async function sendVote(pollId, optionIndex) {
-            tg.HapticFeedback?.impactOccurred("medium");
-            const res = await fetch(`${API_BASE}/api/vote`, {
-                method: "POST",
-                headers: JSON_HEADERS,
-                body: JSON.stringify({ user_id: userId, poll_id: pollId, option_index: optionIndex })
-            });
-            const data = await res.json();
-            if (!data.ok) {
-                if (data.subscribed === false) return refreshAll();
-                return tg.showAlert(data.error || "Xatolik");
-            }
-            refreshAll();
-        }
+        await db.execute(
+            "INSERT INTO quiz_attempts (user_id, quiz_id, chosen_index, is_correct) VALUES (?, ?, ?, ?)",
+            (user_id, quiz_id, option_index, is_correct),
+        )
+        if reward > 0:
+            await db.execute(
+                "UPDATE users SET bonus_points = bonus_points + ? WHERE user_id = ?",
+                (reward, user_id),
+            )
+        await db.commit()
 
-        function copyRefLink() {
-            const input = document.getElementById("ref-link-input");
-            input.select();
-            navigator.clipboard?.writeText(input.value);
-            tg.showAlert("Referal havola nusxalandi!");
-        }
+    return web.json_response({"ok": True, "is_correct": bool(is_correct), "reward": reward})
 
-        function escapeHtml(str) {
-            return String(str || "")
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;");
-        }
 
-        refreshAll();
-    </script>
-</body>
-</html>
+async def api_set_role(request: web.Request):
+    data = await request.json()
+    admin_id = int(data.get("admin_id", 0))
+    target_id = int(data.get("target_id", 0))
+    role = data.get("role")
+
+    blocked = await require_sub_response(admin_id)
+    if blocked:
+        return blocked
+
+    if admin_id not in ADMIN_IDS:
+        return web.json_response({"ok": False, "error": "Rol berish faqat admin uchun!"}, status=403)
+
+    if role not in ("student", "teacher"):
+        return web.json_response({"ok": False, "error": "Rol noto'g'ri"}, status=400)
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        cur = await db.execute("UPDATE users SET role = ? WHERE user_id = ?", (role, target_id))
+        await db.commit()
+        if cur.rowcount == 0:
+            return web.json_response({"ok": False, "error": "Foydalanuvchi topilmadi"}, status=404)
+
+    return web.json_response({"ok": True})
+
+
+async def api_add_news(request: web.Request):
+    content_type = request.content_type or ""
+    user_id = 0
+    title = "12-Maktab yangiligi"
+    body = ""
+    media_url = ""
+    media_type = ""
+
+    if "multipart/form-data" in content_type:
+        reader = await request.multipart()
+        while True:
+            part = await reader.next()
+            if part is None:
+                break
+            if part.name == "user_id":
+                user_id = int((await part.text()).strip() or 0)
+            elif part.name == "title":
+                title = (await part.text()).strip()[:100] or "12-Maktab yangiligi"
+            elif part.name == "body":
+                body = (await part.text()).strip()[:1500]
+            elif part.name == "media_url":
+                u_val = (await part.text()).strip()[:400]
+                if u_val:
+                    media_url = u_val
+                    media_type = "gif" if ".gif" in u_val.lower() else "image"
+            elif part.name == "media_file" and part.filename:
+                ext = os.path.splitext(part.filename)[1].lower()
+                if ext not in (".jpg", ".jpeg", ".png", ".webp", ".gif"):
+                    ext = ".jpg"
+                fname = f"news_{uuid.uuid4().hex[:10]}{ext}"
+                fpath = os.path.join(MEDIA_DIR, fname)
+                with open(fpath, "wb") as f:
+                    while True:
+                        chunk = await part.read_chunk()
+                        if not chunk:
+                            break
+                        f.write(chunk)
+                media_url = f"/news_media/{fname}"
+                media_type = "gif" if ext == ".gif" else "image"
+    else:
+        data = await request.json()
+        user_id = int(data.get("user_id", 0))
+        title = str(data.get("title", "")).strip()[:100] or "12-Maktab yangiligi"
+        body = str(data.get("body", "")).strip()[:1500]
+        media_url = str(data.get("media_url", "")).strip()[:400]
+        if media_url:
+            media_type = "gif" if ".gif" in media_url.lower() else "image"
+
+    blocked = await require_sub_response(user_id)
+    if blocked:
+        return blocked
+
+    if user_id not in ADMIN_IDS:
+        return web.json_response({"ok": False, "error": "Yangilik yozish faqat admin uchun!"}, status=403)
+
+    if not body and not media_url:
+        return web.json_response({"ok": False, "error": "Yangilik matni yoki rasm/GIF kiriting!"}, status=400)
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        await db.execute(
+            "INSERT INTO news (author_id, title, body, media_url, media_type) VALUES (?, ?, ?, ?, ?)",
+            (user_id, title, body, media_url, media_type),
+        )
+        await db.commit()
+
+    return web.json_response({"ok": True})
+
+
+async def api_react(request: web.Request):
+    data = await request.json()
+    voter_id = int(data.get("voter_id", 0))
+    target_id = int(data.get("target_id", 0))
+    reaction = data.get("reaction")
+
+    blocked = await require_sub_response(voter_id)
+    if blocked:
+        return blocked
+
+    allowed, err_msg = await can_rate_target(voter_id, target_id)
+    if not allowed:
+        return web.json_response({"ok": False, "error": err_msg}, status=403)
+
+    if reaction not in ("like", "dislike"):
+        return web.json_response({"ok": False, "error": "Noto'g'ri amal"}, status=400)
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        cur = await db.execute(
+            "SELECT reaction FROM reactions WHERE voter_id = ? AND target_id = ?",
+            (voter_id, target_id),
+        )
+        existing = await cur.fetchone()
+
+        if existing and existing[0] == reaction:
+            await db.execute(
+                "DELETE FROM reactions WHERE voter_id = ? AND target_id = ?",
+                (voter_id, target_id),
+            )
+        else:
+            await db.execute(
+                """
+                INSERT INTO reactions (voter_id, target_id, reaction, updated_at)
+                VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+                ON CONFLICT(voter_id, target_id)
+                DO UPDATE SET reaction = excluded.reaction, updated_at = CURRENT_TIMESTAMP
+                """,
+                (voter_id, target_id, reaction),
+            )
+        await db.commit()
+
+    await recalculate_user_score(target_id)
+    return web.json_response({"ok": True})
+
+
+async def api_vote(request: web.Request):
+    data = await request.json()
+    user_id = int(data.get("user_id", 0))
+    poll_id = int(data.get("poll_id", 0))
+    option_index = int(data.get("option_index", 0))
+
+    blocked = await require_sub_response(user_id)
+    if blocked:
+        return blocked
+
+    async with aiosqlite.connect(DB_NAME) as db:
+        try:
+            await db.execute(
+                "INSERT INTO votes (user_id, poll_id, option_index) VALUES (?, ?, ?)",
+                (user_id, poll_id, option_index),
+            )
+            await db.commit()
+            return web.json_response({"ok": True})
+        except aiosqlite.IntegrityError:
+            return web.json_response({"ok": False, "error": "Bu so'rovnomada ovoz bergansiz!"}, status=400)
+
+
+@web.middleware
+async def cors_middleware(request, handler):
+    if request.method == "OPTIONS":
+        resp = web.Response()
+    else:
+        resp = await handler(request)
+    resp.headers["Access-Control-Allow-Origin"] = "*"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, ngrok-skip-browser-warning"
+    resp.headers["ngrok-skip-browser-warning"] = "true"
+    return resp
+
+
+async def main():
+    await init_db()
+    app = web.Application(middlewares=[cors_middleware])
+    app.router.add_static("/avatars/", path=AVATAR_DIR, name="avatars")
+    app.router.add_static("/news_media/", path=MEDIA_DIR, name="news_media")
+    app.router.add_get("/api/bootstrap", api_bootstrap)
+    app.router.add_post("/api/profile", api_update_profile)
+    app.router.add_post("/api/set-role", api_set_role)
+    app.router.add_post("/api/news", api_add_news)
+    app.router.add_post("/api/react", api_react)
+    app.router.add_post("/api/vote", api_vote)
+    app.router.add_post("/api/kudos", api_kudos_create)
+    app.router.add_post("/api/kudos/approve", api_kudos_approve)
+    app.router.add_post("/api/quiz/answer", api_quiz_answer)
+
+    runner = web.AppRunner(app)
+    await runner.setup()
+    port = int(os.environ.get("PORT", 8080))
+    site = web.TCPSite(runner, "0.0.0.0", port)
+    await site.start()
+
+    print(f"12-Maktab Backend API ({port}-port) va Bot ishga tushdi...")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
