@@ -84,21 +84,37 @@
     <!-- Asosiy Ilova -->
     <div id="app-shell" class="hidden max-w-xl mx-auto space-y-4">
 
-        <!-- Yuqori Header va Qidiruv -->
-        <div class="biz-card rounded-3xl p-4">
-            <div class="flex items-center justify-between gap-2.5 mb-3">
+        <!-- Yuqori Header, KPI va Qidiruv -->
+        <div class="biz-card rounded-3xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2.5">
                 <div class="flex items-center gap-3 min-w-0">
                     <img id="header-avatar" src="" alt="" class="w-13 h-13 rounded-2xl object-cover border-2 border-emerald-500 bg-sky-100 shrink-0 hidden">
                     <div class="min-w-0">
-                        <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
-                            <span>🏫 12-Maktab Boti</span>
-                        </div>
+                        <span class="inline-flex items-center gap-1 text-[11px] font-extrabold uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+                            🏫 12-Maktab Boti
+                        </span>
                         <h1 id="header-user" class="text-lg font-extrabold text-slate-900 truncate mt-1">Profil</h1>
                     </div>
                 </div>
-                <button onclick="refreshAll()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold shrink-0 transition">
+                <button onclick="refreshAll()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-2.5 rounded-2xl text-xs font-extrabold shrink-0 transition">
                     🔄 Yangilash
                 </button>
+            </div>
+
+            <!-- Qisqa statistika kartalari -->
+            <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="bg-emerald-50/90 border border-emerald-200 rounded-2xl py-2 px-2">
+                    <div id="kpi-students" class="text-base font-extrabold text-emerald-800">0</div>
+                    <div class="text-[11px] font-semibold text-slate-600">O'quvchilar</div>
+                </div>
+                <div class="bg-sky-50/90 border border-sky-200 rounded-2xl py-2 px-2">
+                    <div id="kpi-teachers" class="text-base font-extrabold text-sky-800">0</div>
+                    <div class="text-[11px] font-semibold text-slate-600">O'qituvchilar</div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl py-2 px-2">
+                    <div id="kpi-polls" class="text-base font-extrabold text-slate-800">0</div>
+                    <div class="text-[11px] font-semibold text-slate-600">So'rovnomalar</div>
+                </div>
             </div>
 
             <input
@@ -110,10 +126,10 @@
             >
         </div>
 
-        <!-- 1. LENTA (BIRINCHI MENU — FAQAT ADMIN YOZADI) -->
+        <!-- 1. LENTA (BIRINCHI MENU — MATN + RASM + GIF, FAQAT ADMIN YOZADI) -->
         <section id="tab-feed" class="space-y-4">
             <div id="admin-news-box" class="hidden biz-card rounded-3xl p-4 space-y-3 border-l-4 border-l-emerald-600">
-                <h2 class="text-base font-extrabold text-emerald-800">✍️ Yangilik Qo'shish (Admin)</h2>
+                <h2 class="text-base font-extrabold text-emerald-800">✍️ Yangilik Joylash (Admin)</h2>
                 <input
                     id="news-title"
                     type="text"
@@ -123,9 +139,26 @@
                 <textarea
                     id="news-body"
                     rows="3"
-                    placeholder="12-maktab yangiligi matnini yozing..."
+                    placeholder="Yangilik matni..."
                     class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900"
                 ></textarea>
+
+                <div class="bg-sky-50/70 border border-sky-200 rounded-2xl p-3 space-y-2">
+                    <div class="text-xs font-extrabold text-sky-900">🖼 Rasm yoki GIF biriktirish (ixtiyoriy)</div>
+                    <input
+                        id="news-media-file"
+                        type="file"
+                        accept="image/*,.gif"
+                        class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-sky-600 file:text-white hover:file:bg-sky-700"
+                    >
+                    <input
+                        id="news-media-url"
+                        type="url"
+                        placeholder="Yoki rasm / GIF havolasi (https://...)"
+                        class="w-full bg-white border border-slate-300 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-900"
+                    >
+                </div>
+
                 <button onclick="publishNews()" class="w-full biz-btn-primary font-extrabold py-3.5 rounded-2xl text-base transition">
                     📢 Yangilikni Chop Etish
                 </button>
@@ -136,7 +169,7 @@
                     <h2 class="text-lg font-extrabold text-slate-900">📰 12-Maktab Yangiliklar Lentasi</h2>
                     <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">Rasmiy</span>
                 </div>
-                <div id="feed-list" class="space-y-3"></div>
+                <div id="feed-list" class="space-y-3.5"></div>
             </div>
         </section>
 
@@ -145,9 +178,16 @@
             <div id="poll-content" class="space-y-4"></div>
         </section>
 
-        <!-- 3. REYTING (UCHINCHI MENU — LIKE/DISLIKE FAQAT O'QITUVCHI RANKI BORLARGA) -->
+        <!-- 3. REYTING (UCHINCHI MENU — O'QITUVCHILAR O'QUVCHILARGA LIKE/DISLIKE BOSADI) -->
         <section id="tab-rating" class="hidden space-y-4">
-            <div id="rating-perm-banner" class="biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-sm font-semibold text-sky-900"></div>
+            <div id="rating-perm-banner" class="biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-xs font-semibold text-sky-900"></div>
+
+            <!-- Filtr tugmalari -->
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="setRatingFilter('all')" id="flt-all" class="py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white">Barchasi</button>
+                <button onclick="setRatingFilter('students')" id="flt-students" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300">O'quvchilar</button>
+                <button onclick="setRatingFilter('teachers')" id="flt-teachers" class="py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300">O'qituvchilar</button>
+            </div>
 
             <div id="search-results-box" class="hidden biz-card rounded-3xl p-4 border-l-4 border-l-sky-600">
                 <h2 class="text-base font-extrabold mb-3 text-sky-900">🔎 Topilgan profillar</h2>
@@ -155,7 +195,7 @@
             </div>
 
             <!-- O'qituvchilar Reytingi -->
-            <div class="biz-card rounded-3xl p-4">
+            <div id="teachers-card" class="biz-card rounded-3xl p-4">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-lg font-extrabold text-sky-800">👨‍🏫 O'qituvchilar Reytingi</h2>
                     <span id="teachers-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-sky-100 text-sky-800">0 ta</span>
@@ -166,7 +206,7 @@
                             <th class="py-2.5 pr-1.5 w-8">#</th>
                             <th class="py-2.5 px-1.5">F.I.Sh</th>
                             <th class="py-2.5 px-1.5 text-center w-12">Ball</th>
-                            <th class="py-2.5 pl-1.5 text-right">Ovoz</th>
+                            <th class="py-2.5 pl-1.5 text-right">Holat</th>
                         </tr>
                     </thead>
                     <tbody id="teachers-tbody" class="divide-y divide-slate-100"></tbody>
@@ -174,7 +214,7 @@
             </div>
 
             <!-- O'quvchilar Reytingi -->
-            <div class="biz-card rounded-3xl p-4">
+            <div id="students-card" class="biz-card rounded-3xl p-4">
                 <div class="flex items-center justify-between mb-3">
                     <h2 class="text-lg font-extrabold text-emerald-800">🎓 O'quvchilar Reytingi</h2>
                     <span id="students-count" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 ta</span>
@@ -193,7 +233,7 @@
             </div>
         </section>
 
-        <!-- 4. PROFIL (TO'RTINCHI MENU — FAQAT ISM, FAMILIYA VA RASM) -->
+        <!-- 4. PROFIL (TO'RTINCHI MENU — ISM, FAMILIYA VA AVATAR O'ZGARTIRISH) -->
         <section id="tab-profile" class="hidden space-y-4">
             <div class="biz-card rounded-3xl p-5 space-y-4">
                 <div class="flex items-center justify-between gap-3">
@@ -232,8 +272,30 @@
                     <input id="prof-last-name" type="text" placeholder="Familiyangiz" class="w-full bg-slate-50 border border-slate-300 focus:border-sky-600 outline-none rounded-2xl px-4 py-3 text-base text-slate-900">
                 </div>
 
+                <!-- Avatarni o'zgartirish -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-emerald-900">🖼 Avatarni o'zgartirish</span>
+                        <button type="button" onclick="useTelegramAvatarNow()" class="text-xs font-bold bg-white hover:bg-sky-50 text-sky-800 border border-sky-300 px-2.5 py-1 rounded-lg">
+                            Telegram rasmni olish
+                        </button>
+                    </div>
+                    <input
+                        id="prof-avatar-file"
+                        type="file"
+                        accept="image/*,.gif"
+                        class="w-full text-xs text-slate-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700"
+                    >
+                    <input
+                        id="prof-avatar-url"
+                        type="url"
+                        placeholder="Yoki rasm havolasi (https://...)"
+                        class="w-full bg-white border border-slate-300 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-900"
+                    >
+                </div>
+
                 <button onclick="saveProfile()" class="w-full biz-btn-primary font-extrabold py-3.5 rounded-2xl text-base transition">
-                    💾 Ism va Familiyani Saqlash
+                    💾 Profilni Saqlash
                 </button>
             </div>
 
@@ -277,7 +339,8 @@
         tg.expand();
 
         const API_BASE = "https://edging-debug-cork.ngrok-free.dev";
-        const API_HEADERS = {
+        const SKIP_HEADERS = { "ngrok-skip-browser-warning": "true" };
+        const JSON_HEADERS = {
             "Content-Type": "application/json",
             "ngrok-skip-browser-warning": "true"
         };
@@ -290,17 +353,18 @@
 
         let state = null;
         let currentTab = "feed";
+        let ratingFilter = "all";
         let tgUrl = "https://t.me/maktab12navoiy";
         let igUrl = "https://instagram.com/maktab12navoiy";
 
-        function resolveAvatar(avatarUrl) {
-            if (!avatarUrl) return "";
-            if (avatarUrl.startsWith("http")) return avatarUrl;
-            return `${API_BASE}${avatarUrl}`;
+        function resolveMediaUrl(url) {
+            if (!url) return "";
+            if (url.startsWith("http://") || url.startsWith("https://")) return url;
+            return `${API_BASE}${url}`;
         }
 
         function avatarHtml(u, sizeClass = "w-10 h-10") {
-            const src = resolveAvatar(u.avatar_url);
+            const src = resolveMediaUrl(u.avatar_url);
             if (src) {
                 return `<img src="${escapeHtml(src)}" alt="" class="${sizeClass} rounded-xl object-cover border border-slate-200 bg-sky-100 shrink-0">`;
             }
@@ -332,6 +396,18 @@
             });
         }
 
+        function setRatingFilter(flt) {
+            ratingFilter = flt;
+            ["all", "students", "teachers"].forEach(k => {
+                const b = document.getElementById(`flt-${k}`);
+                b.className = k === flt
+                    ? "py-2 rounded-xl text-xs font-extrabold bg-sky-600 text-white"
+                    : "py-2 rounded-xl text-xs font-extrabold bg-white text-slate-700 border border-slate-300";
+            });
+            document.getElementById("teachers-card").classList.toggle("hidden", flt === "students");
+            document.getElementById("students-card").classList.toggle("hidden", flt === "teachers");
+        }
+
         async function refreshAll() {
             document.getElementById("loader").classList.remove("hidden");
             document.getElementById("lock-screen").classList.add("hidden");
@@ -346,7 +422,7 @@
                     username: tgUsername
                 });
                 const res = await fetch(`${API_BASE}/api/bootstrap?${params.toString()}`, {
-                    headers: { "ngrok-skip-browser-warning": "true" }
+                    headers: SKIP_HEADERS
                 });
                 const data = await res.json();
 
@@ -364,10 +440,15 @@
                 document.getElementById("app-shell").classList.remove("hidden");
                 document.getElementById("bottom-nav").classList.remove("hidden");
 
+                document.getElementById("kpi-students").innerText = data.stats?.students_count ?? 0;
+                document.getElementById("kpi-teachers").innerText = data.stats?.teachers_count ?? 0;
+                document.getElementById("kpi-polls").innerText = data.stats?.polls_count ?? 0;
+
                 populateProfile(data.me);
                 renderNews(data.news || [], Boolean(data.me?.is_admin));
                 renderPolls(data.polls || []);
                 renderSections();
+                setRatingFilter(ratingFilter);
                 switchTab(currentTab);
             } catch (err) {
                 document.getElementById("loader").innerHTML =
@@ -384,7 +465,7 @@
             document.getElementById("stat-dislikes").innerText = me.dislikes;
             document.getElementById("stat-refs").innerText = me.ref_count;
 
-            const avatarSrc = resolveAvatar(me.avatar_url);
+            const avatarSrc = resolveMediaUrl(me.avatar_url);
             ["header-avatar", "prof-avatar"].forEach(id => {
                 const img = document.getElementById(id);
                 if (avatarSrc) {
@@ -397,14 +478,15 @@
 
             document.getElementById("prof-first-name").value = me.first_name || "";
             document.getElementById("prof-last-name").value = me.last_name || "";
+            document.getElementById("prof-avatar-url").value = (me.avatar_url || "").startsWith("http") ? me.avatar_url : "";
             document.getElementById("ref-link-input").value = me.ref_link;
 
             const permBanner = document.getElementById("rating-perm-banner");
             if (me.can_rate) {
-                permBanner.innerText = "✅ Sizda O'qituvchi/Admin huquqi bor — reytingda layk va dislayk bera olasiz.";
+                permBanner.innerText = "✅ Sizda O'qituvchi/Admin huquqi bor — o'quvchilarga like va dislayk bosa olasiz.";
                 permBanner.className = "biz-card rounded-2xl p-3.5 bg-emerald-50 border-emerald-200 text-xs font-bold text-emerald-900";
             } else {
-                permBanner.innerText = "ℹ️ Reytingda like va dislayk qo'yish faqat O'qituvchi roli borlar uchun ochiq.";
+                permBanner.innerText = "ℹ️ O'quvchi profillari faqat ko'rish uchun; like va dislayk faqat o'qituvchilar tomonidan o'quvchilarga qo'yiladi.";
                 permBanner.className = "biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-xs font-semibold text-sky-900";
             }
         }
@@ -422,16 +504,13 @@
 
         function createReactionButtons(item) {
             const canRate = Boolean(state?.me?.can_rate);
-            if (!canRate) {
+            if (!canRate || item.role !== "student" || item.user_id === userId) {
                 return `
                     <div class="inline-flex items-center gap-2 text-xs font-bold text-slate-600">
                         <span>👍 ${item.likes}</span>
                         <span>👎 ${item.dislikes}</span>
                     </div>
                 `;
-            }
-            if (item.user_id === userId) {
-                return `<span class="text-xs text-slate-400 font-semibold">Siz</span>`;
             }
             const likeActive = item.my_reaction === "like"
                 ? "bg-emerald-600 text-white"
@@ -532,16 +611,24 @@
                 box.innerHTML = `<p class="text-slate-500 text-sm py-5 text-center">Hozircha yangiliklar yo'q.</p>`;
                 return;
             }
-            box.innerHTML = newsList.map(n => `
-                <article class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(n.title)}</h3>
-                        <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">12-MAKTAB</span>
-                    </div>
-                    <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>
-                    <div class="text-xs text-slate-400 pt-1">${escapeHtml(n.author_name)} • ${escapeHtml(n.created_at || "")}</div>
-                </article>
-            `).join("");
+            box.innerHTML = newsList.map(n => {
+                const mediaSrc = resolveMediaUrl(n.media_url);
+                const mediaTag = mediaSrc
+                    ? `<img src="${escapeHtml(mediaSrc)}" alt="${escapeHtml(n.title)}" class="w-full max-h-72 object-cover rounded-2xl border border-slate-200 bg-slate-100 mt-2">`
+                    : "";
+                const badgeText = n.media_type === "gif" ? "GIF • 12-MAKTAB" : "12-MAKTAB";
+                return `
+                    <article class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(n.title)}</h3>
+                            <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">${badgeText}</span>
+                        </div>
+                        ${n.body ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>` : ""}
+                        ${mediaTag}
+                        <div class="text-xs text-slate-400 pt-1">${escapeHtml(n.author_name)} • ${escapeHtml(n.created_at || "")}</div>
+                    </article>
+                `;
+            }).join("");
         }
 
         function renderPolls(polls) {
@@ -584,32 +671,51 @@
             }).join("");
         }
 
-        async function saveProfile() {
+        async function saveProfile(forceTgAvatar = false) {
             const first_name = document.getElementById("prof-first-name").value.trim();
             const last_name = document.getElementById("prof-last-name").value.trim();
+            const avatar_url = document.getElementById("prof-avatar-url").value.trim();
+            const fileInput = document.getElementById("prof-avatar-file");
+
             if (!first_name || !last_name) {
                 return tg.showAlert("Ism va familiyani kiriting!");
             }
 
+            const form = new FormData();
+            form.append("user_id", String(userId));
+            form.append("first_name", first_name);
+            form.append("last_name", last_name);
+            form.append("avatar_url", avatar_url);
+            form.append("use_tg_avatar", forceTgAvatar ? "true" : "false");
+
+            if (fileInput.files && fileInput.files[0]) {
+                form.append("avatar_file", fileInput.files[0]);
+            }
+
             const res = await fetch(`${API_BASE}/api/profile`, {
                 method: "POST",
-                headers: API_HEADERS,
-                body: JSON.stringify({ user_id: userId, first_name, last_name })
+                headers: SKIP_HEADERS,
+                body: form
             });
             const data = await res.json();
             if (!data.ok) {
                 if (data.subscribed === false) return refreshAll();
                 return tg.showAlert(data.error || "Xatolik yuz berdi");
             }
+            fileInput.value = "";
             tg.HapticFeedback?.notificationOccurred("success");
             tg.showAlert("Profil saqlandi!");
             refreshAll();
         }
 
+        function useTelegramAvatarNow() {
+            saveProfile(true);
+        }
+
         async function adminChangeUserRole(targetId, role) {
             const res = await fetch(`${API_BASE}/api/set-role`, {
                 method: "POST",
-                headers: API_HEADERS,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ admin_id: userId, target_id: targetId, role })
             });
             const data = await res.json();
@@ -624,22 +730,40 @@
         async function publishNews() {
             const title = document.getElementById("news-title").value.trim();
             const body = document.getElementById("news-body").value.trim();
-            if (!body) return tg.showAlert("Yangilik matnini yozing!");
+            const media_url = document.getElementById("news-media-url").value.trim();
+            const fileInput = document.getElementById("news-media-file");
+
+            if (!body && !media_url && (!fileInput.files || !fileInput.files[0])) {
+                return tg.showAlert("Yangilik matni yoki rasm/GIF kiriting!");
+            }
+
+            const form = new FormData();
+            form.append("user_id", String(userId));
+            form.append("title", title);
+            form.append("body", body);
+            form.append("media_url", media_url);
+
+            if (fileInput.files && fileInput.files[0]) {
+                form.append("media_file", fileInput.files[0]);
+            }
 
             const res = await fetch(`${API_BASE}/api/news`, {
                 method: "POST",
-                headers: API_HEADERS,
-                body: JSON.stringify({ user_id: userId, title, body })
+                headers: SKIP_HEADERS,
+                body: form
             });
             const data = await res.json();
             if (!data.ok) {
                 if (data.subscribed === false) return refreshAll();
                 return tg.showAlert(data.error || "Xatolik");
             }
+
             document.getElementById("news-title").value = "";
             document.getElementById("news-body").value = "";
+            document.getElementById("news-media-url").value = "";
+            fileInput.value = "";
             tg.HapticFeedback?.notificationOccurred("success");
-            tg.showAlert("Yangilik joylandi!");
+            tg.showAlert("Yangilik lentaga joylandi!");
             refreshAll();
         }
 
@@ -647,7 +771,7 @@
             tg.HapticFeedback?.impactOccurred("light");
             const res = await fetch(`${API_BASE}/api/react`, {
                 method: "POST",
-                headers: API_HEADERS,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ voter_id: userId, target_id: targetId, reaction })
             });
             const data = await res.json();
@@ -662,7 +786,7 @@
             tg.HapticFeedback?.impactOccurred("medium");
             const res = await fetch(`${API_BASE}/api/vote`, {
                 method: "POST",
-                headers: API_HEADERS,
+                headers: JSON_HEADERS,
                 body: JSON.stringify({ user_id: userId, poll_id: pollId, option_index: optionIndex })
             });
             const data = await res.json();
