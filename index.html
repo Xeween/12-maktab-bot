@@ -81,7 +81,7 @@
         </button>
     </div>
 
-    <!-- Asosiy Ilova (Kattaroq masshtab: max-w-2xl) -->
+    <!-- Asosiy Ilova -->
     <div id="app-shell" class="hidden max-w-2xl mx-auto space-y-4">
 
         <!-- Yuqori Header, KPI va Qidiruv -->
@@ -125,10 +125,15 @@
             >
         </div>
 
-        <!-- 1. LENTA (BIRINCHI MENU — YANGILIKLAR + DARS JADVALI + E'TIROF DOSKASI) -->
+        <!-- 1. LENTA (BIRINCHI MENU) -->
         <section id="tab-feed" class="space-y-4">
+            <!-- Admin Yangilik Boshqaruvi -->
             <div id="admin-news-box" class="hidden biz-card rounded-3xl p-5 space-y-3 border-l-4 border-l-emerald-600">
-                <h2 class="text-lg font-extrabold text-emerald-800">✍️ Yangilik Joylash (Admin)</h2>
+                <div class="flex items-center justify-between">
+                    <h2 id="news-form-title" class="text-lg font-extrabold text-emerald-800">✍️ Yangilik Qo'shish (Admin)</h2>
+                    <button type="button" onclick="cancelNewsEdit()" id="cancel-news-edit-btn" class="hidden text-xs font-bold text-slate-500 underline">Bekor qilish</button>
+                </div>
+                <input id="edit-news-id" type="hidden" value="">
                 <input
                     id="news-title"
                     type="text"
@@ -156,10 +161,14 @@
                         placeholder="Yoki rasm / GIF havolasi (https://...)"
                         class="w-full bg-white border border-slate-300 focus:border-sky-600 outline-none rounded-xl px-3.5 py-2.5 text-sm text-slate-900"
                     >
+                    <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 pt-1">
+                        <input id="news-remove-media" type="checkbox" class="rounded">
+                        <span>Mavjud rasm/GIF ni olib tashlash</span>
+                    </label>
                 </div>
 
                 <button onclick="publishNews()" class="w-full biz-btn-primary font-extrabold py-3.5 rounded-2xl text-base transition">
-                    📢 Yangilikni Chop Etish
+                    📢 Yangilikni Saqlash
                 </button>
             </div>
 
@@ -179,27 +188,51 @@
                     <select id="schedule-class-select" onchange="renderScheduleBox()" class="bg-sky-50 border border-sky-300 rounded-xl px-3 py-1.5 text-sm font-extrabold text-sky-900"></select>
                 </div>
                 <div id="schedule-lessons-list" class="space-y-1.5 text-sm text-slate-800 bg-slate-50 p-3.5 rounded-2xl border border-slate-200"></div>
+
+                <!-- Faqat Admin: Dars jadvalini boshqarish -->
+                <div id="admin-schedule-box" class="hidden bg-sky-50/80 border border-sky-200 rounded-2xl p-3.5 space-y-2.5">
+                    <div class="text-xs font-extrabold text-sky-900">🛠 Dars jadvalini boshqarish (Faqat Admin)</div>
+                    <input id="sched-edit-class" type="text" placeholder="Sinf (masalan: 10-D)" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900 uppercase">
+                    <textarea id="sched-edit-lessons" rows="4" placeholder="Har bir qatorga bitta dars yozing..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900"></textarea>
+                    <div class="flex gap-2">
+                        <button onclick="saveScheduleAdmin()" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-2 rounded-xl text-xs">Jadvalni Saqlash</button>
+                        <button onclick="deleteScheduleAdmin()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl text-xs">Sinfni O'chirish</button>
+                    </div>
+                </div>
+
                 <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-3.5">
                     <div class="text-xs font-extrabold text-emerald-900 mb-1.5">🔔 Qo'ng'iroq vaqtlari</div>
                     <div id="bells-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs font-semibold text-slate-700"></div>
                 </div>
             </div>
 
-            <!-- Maktab E'tirof / Rahmat Doskasi -->
+            <!-- Rahmat Doskasi (Faqat Admin yaratadi, tahrirlaydi va o'chiradi) -->
             <div class="biz-card rounded-3xl p-5 space-y-3">
-                <h2 class="text-lg font-extrabold text-emerald-900">💛 Maktab "Rahmat" Doskasi</h2>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input id="kudos-to" type="text" placeholder="Kimga (ism yoki ustoz)" class="bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
-                    <input id="kudos-msg" type="text" placeholder="Minnatdorchilik matni..." class="sm:col-span-2 bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-lg font-extrabold text-emerald-900">💛 Maktab "Rahmat" Doskasi</h2>
+                    <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Admin nazoratida</span>
                 </div>
-                <button onclick="sendKudos()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm transition">
-                    💌 Rahmat Yuborish
-                </button>
+
+                <div id="admin-kudos-box" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span id="kudos-form-label" class="text-xs font-extrabold text-emerald-900">✍️ Rahmat yozuvi qo'shish (Admin)</span>
+                        <button type="button" onclick="cancelKudosEdit()" id="cancel-kudos-edit-btn" class="hidden text-xs font-bold text-slate-500 underline">Bekor</button>
+                    </div>
+                    <input id="edit-kudos-id" type="hidden" value="">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input id="kudos-to" type="text" placeholder="Kimga (ism yoki ustoz)" class="bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                        <input id="kudos-msg" type="text" placeholder="Minnatdorchilik matni..." class="sm:col-span-2 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm text-slate-900">
+                    </div>
+                    <button onclick="saveKudosAdmin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition">
+                        💾 Rahmatni Saqlash
+                    </button>
+                </div>
+
                 <div id="kudos-list" class="space-y-2 pt-1"></div>
             </div>
         </section>
 
-        <!-- 2. OVOZ BERISH (IKKINCHI MENU — SO'ROVNOMALAR + MINI-VIKTORINA) -->
+        <!-- 2. OVOZ BERISH (IKKINCHI MENU) -->
         <section id="tab-poll" class="hidden space-y-4">
             <div class="biz-card rounded-3xl p-5 space-y-3 border-l-4 border-l-sky-600">
                 <div class="flex items-center justify-between">
@@ -212,7 +245,7 @@
             <div id="poll-content" class="space-y-4"></div>
         </section>
 
-        <!-- 3. REYTING (UCHINCHI MENU — SINFLAR REYTINGI + O'QITUVCHI/O'QUVCHI REYTINGI) -->
+        <!-- 3. REYTING (UCHINCHI MENU) -->
         <section id="tab-rating" class="hidden space-y-4">
             <div id="rating-perm-banner" class="biz-card rounded-2xl p-3.5 bg-sky-50 border-sky-200 text-sm font-semibold text-sky-900"></div>
 
@@ -276,7 +309,7 @@
             </div>
         </section>
 
-        <!-- 4. PROFIL (TO'RTINCHI MENU — ISM, FAMILIYA, SINF, AVATAR + ULASHISH) -->
+        <!-- 4. PROFIL (TO'RTINCHI MENU) -->
         <section id="tab-profile" class="hidden space-y-4">
             <div class="biz-card rounded-3xl p-5 space-y-4">
                 <div class="flex items-center justify-between gap-3">
@@ -349,7 +382,6 @@
                 </button>
             </div>
 
-            <!-- Ulashish Kartochkasi & Referal -->
             <div class="biz-card rounded-3xl p-5 space-y-3">
                 <h3 class="text-base font-extrabold text-slate-900">🚀 Natijani Ulashish & Referal (+2 ball)</h3>
                 <div id="share-card-preview" class="bg-gradient-to-r from-emerald-50 to-sky-50 border border-emerald-200 rounded-2xl p-3.5 text-sm font-semibold text-slate-800"></div>
@@ -366,7 +398,7 @@
         </section>
     </div>
 
-    <!-- Pastki Menyu: 1-Lenta, 2-Ovoz berish, 3-Reyting, 4-Profil -->
+    <!-- Pastki Menyu -->
     <nav id="bottom-nav" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-2.5 z-40 shadow-lg">
         <div class="max-w-2xl mx-auto grid grid-cols-4 gap-2">
             <button onclick="switchTab('feed')" id="nav-feed" class="flex flex-col items-center py-2 rounded-2xl nav-active font-bold text-xs transition">
@@ -413,17 +445,21 @@
 
         function resolveMediaUrl(url) {
             if (!url) return "";
-            if (url.startsWith("http://") || url.startsWith("https://")) return url;
-            return `${API_BASE}${url}`;
+            const trimmed = String(url).trim();
+            if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+                return trimmed;
+            }
+            const cleanBase = API_BASE.replace(/\/+$/, "");
+            const cleanPath = trimmed.startsWith("/") ? trimmed : `/${trimmed}`;
+            return `${cleanBase}${cleanPath}`;
         }
 
         function avatarHtml(u, sizeClass = "w-11 h-11") {
             const src = resolveMediaUrl(u.avatar_url);
-            if (src) {
-                return `<img src="${escapeHtml(src)}" alt="" class="${sizeClass} rounded-xl object-cover border border-slate-200 bg-sky-100 shrink-0">`;
-            }
             const initial = (u.first_name || u.full_name || "?").trim().charAt(0).toUpperCase();
-            return `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-emerald-600 to-sky-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${escapeHtml(initial)}</div>`;
+            const fallback = `<div class="${sizeClass} rounded-xl bg-gradient-to-br from-emerald-600 to-sky-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">${escapeHtml(initial)}</div>`;
+            if (!src) return fallback;
+            return `<img src="${escapeHtml(src)}" alt="" class="${sizeClass} rounded-xl object-cover border border-slate-200 bg-sky-100 shrink-0" onerror="this.outerHTML=${escapeHtml(JSON.stringify(fallback))}">`;
         }
 
         function openTgChannel() {
@@ -491,6 +527,7 @@
                 }
 
                 state = data;
+                const isAdmin = Boolean(data.me?.is_admin);
                 document.getElementById("app-shell").classList.remove("hidden");
                 document.getElementById("bottom-nav").classList.remove("hidden");
 
@@ -499,9 +536,9 @@
                 document.getElementById("kpi-polls").innerText = data.stats?.polls_count ?? 0;
 
                 populateProfile(data.me);
-                renderNews(data.news || [], Boolean(data.me?.is_admin));
-                renderScheduleInit(data.schedules || {}, data.bells || [], data.me?.class_name || "10-D");
-                renderKudos(data.kudos || [], Boolean(data.me?.is_admin));
+                renderNews(data.news || [], isAdmin);
+                renderScheduleInit(data.schedules || {}, data.bells || [], data.me?.class_name || "10-D", isAdmin);
+                renderKudos(data.kudos || [], isAdmin);
                 renderQuizzes(data.quizzes || []);
                 renderPolls(data.polls || []);
                 renderClassLeaderboard(data.class_leaderboard || []);
@@ -562,11 +599,13 @@
             }
         }
 
-        function renderScheduleInit(schedules, bells, defaultClass) {
+        function renderScheduleInit(schedules, bells, defaultClass, isAdmin) {
+            document.getElementById("admin-schedule-box").classList.toggle("hidden", !isAdmin);
             const sel = document.getElementById("schedule-class-select");
             const keys = Object.keys(schedules);
-            if (!keys.includes(defaultClass)) keys.unshift(defaultClass);
-            sel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}" ${k === defaultClass ? "selected" : ""}>${escapeHtml(k)}</option>`).join("");
+            const activeCls = keys.includes(defaultClass) ? defaultClass : (keys[0] || defaultClass);
+            if (!keys.includes(activeCls)) keys.unshift(activeCls);
+            sel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}" ${k === activeCls ? "selected" : ""}>${escapeHtml(k)}</option>`).join("");
             document.getElementById("bells-list").innerHTML = bells.map(b => `<div>• ${escapeHtml(b)}</div>`).join("");
             renderScheduleBox();
         }
@@ -578,23 +617,115 @@
             document.getElementById("schedule-lessons-list").innerHTML = lessons
                 .map(l => `<div class="py-1 border-b border-slate-100 last:border-0 font-semibold">${escapeHtml(l)}</div>`)
                 .join("");
+            if (state.me?.is_admin) {
+                document.getElementById("sched-edit-class").value = cls;
+                document.getElementById("sched-edit-lessons").value = Array.isArray(state.schedules?.[cls]) ? state.schedules[cls].join("\n") : "";
+            }
+        }
+
+        async function saveScheduleAdmin() {
+            const class_name = document.getElementById("sched-edit-class").value.trim().toUpperCase();
+            const lessons_text = document.getElementById("sched-edit-lessons").value;
+            const lessons = lessons_text.split("\n").map(s => s.trim()).filter(Boolean);
+            if (!class_name || !lessons.length) return tg.showAlert("Sinf nomi va darslarni kiriting!");
+
+            const res = await fetch(`${API_BASE}/api/schedule`, {
+                method: "POST",
+                headers: JSON_HEADERS,
+                body: JSON.stringify({ admin_id: userId, class_name, lessons })
+            });
+            const data = await res.json();
+            if (!data.ok) return tg.showAlert(data.error || "Xatolik");
+            tg.showAlert("Dars jadvali saqlandi!");
+            refreshAll();
+        }
+
+        async function deleteScheduleAdmin() {
+            const class_name = document.getElementById("sched-edit-class").value.trim().toUpperCase();
+            if (!class_name) return;
+            const res = await fetch(`${API_BASE}/api/schedule/delete`, {
+                method: "POST",
+                headers: JSON_HEADERS,
+                body: JSON.stringify({ admin_id: userId, class_name })
+            });
+            const data = await res.json();
+            if (!data.ok) return tg.showAlert(data.error || "Xatolik");
+            tg.showAlert("Sinf jadvali o'chirildi!");
+            refreshAll();
         }
 
         function renderKudos(kudosList, isAdmin) {
+            document.getElementById("admin-kudos-box").classList.toggle("hidden", !isAdmin);
             const box = document.getElementById("kudos-list");
             if (!kudosList.length) {
-                box.innerHTML = `<p class="text-xs text-slate-400">Hozircha minnatdorchiliklar yo'q.</p>`;
+                box.innerHTML = `<p class="text-xs text-slate-400">Hozircha rahmat yozuvlari yo'q.</p>`;
                 return;
             }
             box.innerHTML = kudosList.map(k => `
                 <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-3 flex items-start justify-between gap-2">
                     <div class="text-sm">
-                        <div class="font-extrabold text-slate-900">💛 ${escapeHtml(k.to_name)} <span class="text-xs font-normal text-slate-500">(${escapeHtml(k.from_name)}dan)</span></div>
+                        <div class="font-extrabold text-slate-900">💛 ${escapeHtml(k.to_name)}</div>
                         <div class="text-slate-700 mt-0.5">${escapeHtml(k.message)}</div>
                     </div>
-                    ${!k.is_approved && isAdmin ? `<button onclick="approveKudos(${k.id})" class="bg-emerald-600 text-white text-xs font-bold px-2.5 py-1 rounded-lg shrink-0">Tasdiqlash</button>` : ""}
+                    ${isAdmin ? `
+                        <div class="flex gap-1.5 shrink-0">
+                            <button onclick="startKudosEdit(${k.id})" class="bg-sky-100 text-sky-800 text-xs font-bold px-2.5 py-1 rounded-lg">Tahrir</button>
+                            <button onclick="deleteKudosAdmin(${k.id})" class="bg-rose-100 text-rose-700 text-xs font-bold px-2.5 py-1 rounded-lg">O'chir</button>
+                        </div>
+                    ` : ""}
                 </div>
             `).join("");
+        }
+
+        function startKudosEdit(kudosId) {
+            const item = (state?.kudos || []).find(x => x.id === kudosId);
+            if (!item) return;
+            document.getElementById("edit-kudos-id").value = String(item.id);
+            document.getElementById("kudos-to").value = item.to_name;
+            document.getElementById("kudos-msg").value = item.message;
+            document.getElementById("kudos-form-label").innerText = `✏️ Rahmatni tahrirlash #${item.id}`;
+            document.getElementById("cancel-kudos-edit-btn").classList.remove("hidden");
+        }
+
+        function cancelKudosEdit() {
+            document.getElementById("edit-kudos-id").value = "";
+            document.getElementById("kudos-to").value = "";
+            document.getElementById("kudos-msg").value = "";
+            document.getElementById("kudos-form-label").innerText = "✍️ Rahmat yozuvi qo'shish (Admin)";
+            document.getElementById("cancel-kudos-edit-btn").classList.add("hidden");
+        }
+
+        async function saveKudosAdmin() {
+            const kudos_id = document.getElementById("edit-kudos-id").value;
+            const to_name = document.getElementById("kudos-to").value.trim();
+            const message = document.getElementById("kudos-msg").value.trim();
+            if (!to_name || !message) return tg.showAlert("Kimga va rahmat matnini yozing!");
+
+            const res = await fetch(`${API_BASE}/api/kudos`, {
+                method: "POST",
+                headers: JSON_HEADERS,
+                body: JSON.stringify({
+                    admin_id: userId,
+                    kudos_id: kudos_id ? Number(kudos_id) : null,
+                    to_name,
+                    message
+                })
+            });
+            const data = await res.json();
+            if (!data.ok) return tg.showAlert(data.error || "Xatolik");
+            cancelKudosEdit();
+            tg.showAlert("Rahmat doskaga saqlandi!");
+            refreshAll();
+        }
+
+        async function deleteKudosAdmin(kudosId) {
+            const res = await fetch(`${API_BASE}/api/kudos/delete`, {
+                method: "POST",
+                headers: JSON_HEADERS,
+                body: JSON.stringify({ admin_id: userId, kudos_id: kudosId })
+            });
+            const data = await res.json();
+            if (data.ok) refreshAll();
         }
 
         function renderClassLeaderboard(classes) {
@@ -645,7 +776,7 @@
                 if (q.answered) {
                     statusHtml = q.is_correct
                         ? `<div class="text-xs font-extrabold text-emerald-700">🎉 To'g'ri javob! +${q.reward_points} ball qo'shildi.</div>`
-                        : `<div class="text-xs font-extrabold text-rose-600">❌ Javob noto'g'ri edi. Keyingi savolda sinab ko'ring!</div>`;
+                        : `<div class="text-xs font-extrabold text-rose-600">❌ Javob noto'g'ri edi.</div>`;
                 }
 
                 return `
@@ -783,14 +914,26 @@
             box.innerHTML = newsList.map(n => {
                 const mediaSrc = resolveMediaUrl(n.media_url);
                 const mediaTag = mediaSrc
-                    ? `<img src="${escapeHtml(mediaSrc)}" alt="${escapeHtml(n.title)}" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200 bg-slate-100 mt-2">`
+                    ? `
+                        <div class="mt-2">
+                            <img src="${escapeHtml(mediaSrc)}" alt="${escapeHtml(n.title)}"
+                                 class="w-full max-h-80 object-cover rounded-2xl border border-slate-200 bg-slate-100"
+                                 onerror="this.parentElement.innerHTML='<div class=\\'text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5\\'>⚠️ Rasm/GIF yuklanmadi. Fayl yuklab ko\\'ring.</div>'">
+                        </div>
+                      `
                     : "";
                 const badgeText = n.media_type === "gif" ? "GIF • 12-MAKTAB" : "12-MAKTAB";
                 return `
                     <article class="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-2">
                         <div class="flex items-center justify-between gap-2">
                             <h3 class="font-extrabold text-base text-slate-900">${escapeHtml(n.title)}</h3>
-                            <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">${badgeText}</span>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">${badgeText}</span>
+                                ${isAdmin ? `
+                                    <button onclick="startNewsEdit(${n.id})" class="text-xs font-bold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-lg">Tahrir</button>
+                                    <button onclick="deleteNewsAdmin(${n.id})" class="text-xs font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-lg">O'chir</button>
+                                ` : ""}
+                            </div>
                         </div>
                         ${n.body ? `<p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">${escapeHtml(n.body)}</p>` : ""}
                         ${mediaTag}
@@ -798,6 +941,40 @@
                     </article>
                 `;
             }).join("");
+        }
+
+        function startNewsEdit(newsId) {
+            const n = (state?.news || []).find(x => x.id === newsId);
+            if (!n) return;
+            document.getElementById("edit-news-id").value = String(n.id);
+            document.getElementById("news-title").value = n.title;
+            document.getElementById("news-body").value = n.body;
+            document.getElementById("news-media-url").value = (n.media_url || "").startsWith("http") ? n.media_url : "";
+            document.getElementById("news-remove-media").checked = false;
+            document.getElementById("news-form-title").innerText = `✏️ Yangilikni Tahrirlash #${n.id}`;
+            document.getElementById("cancel-news-edit-btn").classList.remove("hidden");
+            document.getElementById("admin-news-box").scrollIntoView({ behavior: "smooth" });
+        }
+
+        function cancelNewsEdit() {
+            document.getElementById("edit-news-id").value = "";
+            document.getElementById("news-title").value = "";
+            document.getElementById("news-body").value = "";
+            document.getElementById("news-media-url").value = "";
+            document.getElementById("news-media-file").value = "";
+            document.getElementById("news-remove-media").checked = false;
+            document.getElementById("news-form-title").innerText = "✍️ Yangilik Qo'shish (Admin)";
+            document.getElementById("cancel-news-edit-btn").classList.add("hidden");
+        }
+
+        async function deleteNewsAdmin(newsId) {
+            const res = await fetch(`${API_BASE}/api/news/delete`, {
+                method: "POST",
+                headers: JSON_HEADERS,
+                body: JSON.stringify({ admin_id: userId, news_id: newsId })
+            });
+            const data = await res.json();
+            if (data.ok) refreshAll();
         }
 
         function renderPolls(polls) {
@@ -883,35 +1060,6 @@
             saveProfile(true);
         }
 
-        async function sendKudos() {
-            const to_name = document.getElementById("kudos-to").value.trim();
-            const message = document.getElementById("kudos-msg").value.trim();
-            if (!to_name || !message) return tg.showAlert("Kimga va rahmat matnini yozing!");
-
-            const res = await fetch(`${API_BASE}/api/kudos`, {
-                method: "POST",
-                headers: JSON_HEADERS,
-                body: JSON.stringify({ user_id: userId, to_name, message })
-            });
-            const data = await res.json();
-            if (!data.ok) return tg.showAlert(data.error || "Xatolik");
-
-            document.getElementById("kudos-to").value = "";
-            document.getElementById("kudos-msg").value = "";
-            tg.showAlert(data.approved ? "Rahmat doskaga qo'shildi!" : "Yuborildi! Admin tasdiqlagach ko'rinadi.");
-            refreshAll();
-        }
-
-        async function approveKudos(kudosId) {
-            const res = await fetch(`${API_BASE}/api/kudos/approve`, {
-                method: "POST",
-                headers: JSON_HEADERS,
-                body: JSON.stringify({ admin_id: userId, kudos_id: kudosId })
-            });
-            const data = await res.json();
-            if (data.ok) refreshAll();
-        }
-
         async function sendQuizAnswer(quizId, optionIndex) {
             const res = await fetch(`${API_BASE}/api/quiz/answer`, {
                 method: "POST",
@@ -949,20 +1097,24 @@
         }
 
         async function publishNews() {
+            const news_id = document.getElementById("edit-news-id").value;
             const title = document.getElementById("news-title").value.trim();
             const body = document.getElementById("news-body").value.trim();
             const media_url = document.getElementById("news-media-url").value.trim();
+            const remove_media = document.getElementById("news-remove-media").checked;
             const fileInput = document.getElementById("news-media-file");
 
-            if (!body && !media_url && (!fileInput.files || !fileInput.files[0])) {
+            if (!body && !media_url && (!fileInput.files || !fileInput.files[0]) && !news_id) {
                 return tg.showAlert("Yangilik matni yoki rasm/GIF kiriting!");
             }
 
             const form = new FormData();
             form.append("user_id", String(userId));
+            if (news_id) form.append("news_id", news_id);
             form.append("title", title);
             form.append("body", body);
             form.append("media_url", media_url);
+            form.append("remove_media", remove_media ? "true" : "false");
 
             if (fileInput.files && fileInput.files[0]) {
                 form.append("media_file", fileInput.files[0]);
@@ -979,12 +1131,9 @@
                 return tg.showAlert(data.error || "Xatolik");
             }
 
-            document.getElementById("news-title").value = "";
-            document.getElementById("news-body").value = "";
-            document.getElementById("news-media-url").value = "";
-            fileInput.value = "";
+            cancelNewsEdit();
             tg.HapticFeedback?.notificationOccurred("success");
-            tg.showAlert("Yangilik lentaga joylandi!");
+            tg.showAlert("Yangilik saqlandi!");
             refreshAll();
         }
 
